@@ -751,7 +751,17 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
 
   // ── Render ─────────────────────────────────────────
   return (
-    <div style={{ minHeight: '100%', backgroundColor: 'transparent', padding: '20px' }}>
+    <div className="vs" style={{ minHeight: '100%', backgroundColor: 'transparent', padding: '20px' }}>
+      <style>{`
+        /* Phone layout (below 768px only; desktop above is untouched):
+           studio and voice library stack into one column. */
+        @media (max-width: 768px) {
+          .vs .vs-main { grid-template-columns: minmax(0, 1fr) !important; }
+          .vs div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 10px; }
+          .vs input[type="text"], .vs select, .vs textarea { box-sizing: border-box; max-width: 100%; min-width: 0; }
+          .vs h1, .vs h2, .vs h3 { overflow-wrap: anywhere; }
+        }
+      `}</style>
 
       {/* Toast notification */}
       {toast && (
@@ -841,7 +851,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
 
         {/* ── Main Grid ── */}
         {/* minWidth: 0 on left cell prevents canvas from pushing out of 1fr */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: '20px', alignItems: 'start' }}>
+        <div className="vs-main" style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: '20px', alignItems: 'start' }}>
 
           {/* ═══ Left: Studio ═══ */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
