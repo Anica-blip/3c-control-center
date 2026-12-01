@@ -53,7 +53,7 @@ const withThemeWrapper = (WrappedComponent: React.ComponentType<any>) => {
             .content-manager *,
             .schedule-content *,
             .marketing-content * {
-              color: white !important;
+              color: #f0eaf8 !important;
             }
             
             /* Background overrides */
@@ -63,7 +63,7 @@ const withThemeWrapper = (WrappedComponent: React.ComponentType<any>) => {
             .content-manager div[style*="background"],
             .schedule-content div[style*="background"],
             .marketing-content div[style*="background"] {
-              background: #1e293b !important;
+              background: #150f22 !important;
             }
             
             /* Border overrides */
@@ -73,14 +73,14 @@ const withThemeWrapper = (WrappedComponent: React.ComponentType<any>) => {
             .content-manager *[style*="border"],
             .schedule-content *[style*="border"],
             .marketing-content *[style*="border"] {
-              border-color: #334155 !important;
+              border-color: rgba(255, 255, 255, 0.10) !important;
             }
             
             /* Tab navigation buttons */
             .chat-content button[style*="border-bottom"],
             .settings-content button[style*="border-bottom"],
             .admin-content button[style*="border-bottom"] {
-              color: white !important;
+              color: #f0eaf8 !important;
               font-weight: bold !important;
               font-size: 12px !important;
             }
@@ -98,9 +98,9 @@ const withThemeWrapper = (WrappedComponent: React.ComponentType<any>) => {
             .content-manager textarea,
             .schedule-content textarea,
             .marketing-content textarea {
-              background: #334155 !important;
-              color: white !important;
-              border-color: #475569 !important;
+              background: #1f1633 !important;
+              color: #f0eaf8 !important;
+              border-color: rgba(155, 89, 182, 0.35) !important;
             }
             
             /* Buttons */
@@ -110,9 +110,9 @@ const withThemeWrapper = (WrappedComponent: React.ComponentType<any>) => {
             .content-manager button,
             .schedule-content button,
             .marketing-content button {
-              background: #3b82f6 !important;
-              color: white !important;
-              border-color: #3b82f6 !important;
+              background: rgba(123, 63, 228, 0.22) !important;
+              color: #c084fc !important;
+              border-color: rgba(155, 89, 182, 0.45) !important;
             }
             
             /* Cards and containers */
@@ -122,8 +122,8 @@ const withThemeWrapper = (WrappedComponent: React.ComponentType<any>) => {
             .content-manager > div,
             .schedule-content > div,
             .marketing-content > div {
-              background: #1e293b !important;
-              border-color: #334155 !important;
+              background: #150f22 !important;
+              border-color: rgba(255, 255, 255, 0.10) !important;
             }
             
             /* Text elements */
@@ -145,7 +145,46 @@ const withThemeWrapper = (WrappedComponent: React.ComponentType<any>) => {
             .content-manager div,
             .schedule-content div,
             .marketing-content div {
-              color: white !important;
+              color: #f0eaf8 !important;
+            }
+
+            /* Dropdowns match the inputs */
+            .chat-content select,
+            .settings-content select,
+            .admin-content select,
+            .content-manager select,
+            .schedule-content select,
+            .marketing-content select {
+              background: #1f1633 !important;
+              color: #f0eaf8 !important;
+              border-color: rgba(155, 89, 182, 0.35) !important;
+            }
+
+            /* Placeholder text */
+            .chat-content input::placeholder,
+            .settings-content input::placeholder,
+            .admin-content input::placeholder,
+            .content-manager input::placeholder,
+            .schedule-content input::placeholder,
+            .marketing-content input::placeholder,
+            .chat-content textarea::placeholder,
+            .settings-content textarea::placeholder,
+            .admin-content textarea::placeholder,
+            .content-manager textarea::placeholder,
+            .schedule-content textarea::placeholder,
+            .marketing-content textarea::placeholder {
+              color: #8878a8 !important;
+            }
+
+            /* Button hover */
+            .chat-content button:hover,
+            .settings-content button:hover,
+            .admin-content button:hover,
+            .content-manager button:hover,
+            .schedule-content button:hover,
+            .marketing-content button:hover {
+              background: rgba(123, 63, 228, 0.38) !important;
+              border-color: rgba(155, 89, 182, 0.7) !important;
             }
           `;
         } else {
