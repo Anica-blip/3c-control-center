@@ -538,13 +538,28 @@ function AdminComponents({ isDarkMode = false }: { isDarkMode?: boolean }) {
 
   return (
     <div style={{ backgroundColor: theme.background, minHeight: '100vh' }}>
+      <style>{`
+        /* Phone layout (below 768px only; desktop above is untouched):
+           every tab / Brand Kit section becomes a full-width stacked section. */
+        @media (max-width: 768px) {
+          .admin-content .adm-tabs { flex-wrap: wrap; gap: 8px !important; padding: 8px 0 !important; }
+          .admin-content .adm-tabs button { flex: 1 1 100% !important; padding: 12px 16px !important; }
+          .admin-content .adm-sub { flex-wrap: wrap; }
+          .admin-content .adm-sub button { flex: 1 1 45%; padding: 12px 14px !important; }
+          .admin-content div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+          .admin-content div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 10px; }
+          .admin-content div[style*="min-width: 300px"] { min-width: 0 !important; max-width: 100%; }
+          .admin-content input, .admin-content textarea, .admin-content select { box-sizing: border-box; max-width: 100%; }
+          .admin-content h2, .admin-content h3 { overflow-wrap: anywhere; }
+        }
+      `}</style>
       {/* Top Tab Navigation */}
       <div style={{ 
         borderBottom: `1px solid ${theme.borderColor}`, 
         backgroundColor: theme.headerBackground, 
         padding: '0 20px' 
       }}>
-        <div style={{ display: 'flex', gap: '12px' }}>
+        <div className="adm-tabs" style={{ display: 'flex', gap: '12px' }}>
           <button
             onClick={() => setActiveTab('templates')}
             style={{
@@ -1666,7 +1681,7 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
       </p>
       
       {/* Brand Kit Sub-Navigation */}
-      <div style={{ 
+      <div className="adm-sub" style={{ 
         display: 'flex', 
         gap: '0', 
         marginBottom: '30px',
