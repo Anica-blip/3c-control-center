@@ -1095,6 +1095,14 @@ You have full context from this session. Generate the post description package n
           .jan-chat select, .jan-chat input, .jan-chat textarea { box-sizing: border-box; }
           .jan-chat select option { background: #1f1633; color: #f0eaf8; }
           .jan-chat ::placeholder { color: #8878a8; }
+          /* Phone layout (below 768px only; desktop above is untouched) */
+          @media (max-width: 768px) {
+            .jan-chat div[style*="min-width"] { min-width: 0 !important; }
+            .jan-chat div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 10px; }
+            .jan-chat div[style*="max-width: 75%"] { max-width: 92% !important; }
+            .jan-chat select, .jan-chat input, .jan-chat textarea { max-width: 100%; min-width: 0; }
+            .jan-chat h1, .jan-chat h2, .jan-chat h3 { overflow-wrap: anywhere; }
+          }
           @keyframes pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.5; }
