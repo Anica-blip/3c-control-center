@@ -313,8 +313,60 @@ export default function ContentComponent() {
         display: 'grid',
         gap: '24px'
       }}>
+        <style>{`
+          /* Content Manager (desktop look): containers are invisible, sections sit on soft purple glass.
+             Visual only - no behaviour. Classes: cc-plain, cc-glass, cc-pair, cc-tile, cc-tile-on, cc-tab-active. */
+          .content-manager > div { background: transparent !important; border-color: transparent !important; }
+          .content-manager div.cc-plain[style] {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+          }
+          .content-manager div.cc-glass[style] {
+            background: rgba(123, 63, 228, 0.07) !important;
+            border: 1px solid rgba(155, 89, 182, 0.25) !important;
+            border-radius: 12px !important;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+          }
+          .content-manager .cc-pair {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+          }
+          .content-manager .cc-pair > * { margin-bottom: 0 !important; }
+          .content-manager .cc-glass,
+          .content-manager .cc-plain,
+          .content-manager .cc-pair > *,
+          .content-manager .cc-tile { box-sizing: border-box !important; }
+          .content-manager input,
+          .content-manager textarea,
+          .content-manager select { box-sizing: border-box !important; max-width: 100%; }
+          .content-manager option { background-color: #1f1633; color: #f0eaf8; }
+          .content-manager label.cc-tile {
+            background: rgba(123, 63, 228, 0.08) !important;
+            border: 1px solid rgba(155, 89, 182, 0.30) !important;
+            border-radius: 10px !important;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+          }
+          .content-manager label.cc-tile:hover { background: rgba(123, 63, 228, 0.16) !important; }
+          .content-manager label.cc-tile.cc-tile-on {
+            background: rgba(123, 63, 228, 0.28) !important;
+            border-color: #00d4c8 !important;
+            box-shadow: 0 0 14px rgba(0, 212, 200, 0.12);
+          }
+          .content-manager label.cc-tile input { accent-color: #c084fc !important; }
+          .content-manager button.cc-tab-active {
+            background: rgba(123, 63, 228, 0.38) !important;
+            border-color: #00d4c8 !important;
+          }
+        `}</style>
+
         {/* Tabs */}
-        <div style={{
+        <div className="cc-plain" style={{
           backgroundColor: isDarkMode ? '#334155' : '#f8fafc',
           padding: '20px',
           borderRadius: '8px',
@@ -326,6 +378,7 @@ export default function ContentComponent() {
               return (
                 <button
                   key={tab.id}
+                  className={activeTab === tab.id ? 'cc-tab-active' : undefined}
                   onClick={() => setActiveTab(tab.id)}
                   style={{
                     display: 'flex',
@@ -400,5 +453,3 @@ export default function ContentComponent() {
     </div>
   );
 }
-
-
