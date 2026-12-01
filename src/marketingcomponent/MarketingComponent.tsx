@@ -639,7 +639,54 @@ const MarketingComponent: React.FC = () => {
   // RENDER
   // ============================================================================
   return (
-    <div style={getContainerStyle(isDarkMode)}>
+    <div className="mkt" style={getContainerStyle(isDarkMode)}>
+      <style>{`
+        /* Marketing (desktop look): containers invisible, forms on soft purple glass, glass tabs.
+           Visual only - no behaviour. Classes: mkt, mkt-tabs, mkt-tab, mkt-tab-on, mkt-glass. */
+        div.mkt.mkt[style] { background: transparent !important; border: none !important; box-shadow: none !important; }
+        .mkt div[style*="background-color: transparent"] { background: transparent !important; }
+        .mkt div[style*="border: 2px solid"] {
+          background: rgba(123, 63, 228, 0.07) !important;
+          border: 1px solid rgba(155, 89, 182, 0.35) !important;
+          border-radius: 12px !important;
+          box-sizing: border-box !important;
+        }
+        .mkt a[style*="background"] {
+          background: rgba(123, 63, 228, 0.22) !important;
+          border: 1px solid rgba(155, 89, 182, 0.45) !important;
+          color: #c084fc !important;
+        }
+        .mkt a[style*="background"]:hover { background: rgba(123, 63, 228, 0.38) !important; }
+        .mkt .mkt-tabs { background: transparent !important; }
+        .mkt .mkt-tabs h3 {
+          color: #00d4c8 !important;
+          font-family: 'Raleway', 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+          letter-spacing: 0.2em !important;
+          font-weight: 600 !important;
+        }
+        .mkt button.mkt-tab {
+          background: rgba(255, 255, 255, 0.04) !important;
+          border: 1px solid rgba(255, 255, 255, 0.10) !important;
+          color: #c8b8e8 !important;
+        }
+        .mkt button.mkt-tab:hover { background: rgba(123, 63, 228, 0.16) !important; }
+        .mkt button.mkt-tab.mkt-tab-on {
+          background: rgba(123, 63, 228, 0.38) !important;
+          border-color: #00d4c8 !important;
+          color: #f0eaf8 !important;
+        }
+        .mkt div.mkt-glass[style] {
+          background: rgba(123, 63, 228, 0.07) !important;
+          border: 1px solid rgba(155, 89, 182, 0.25) !important;
+          border-radius: 12px !important;
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          box-sizing: border-box !important;
+        }
+        .mkt input, .mkt textarea, .mkt select { box-sizing: border-box !important; max-width: 100%; }
+        .mkt option { background-color: #1f1633; color: #f0eaf8; }
+      `}</style>
+
       {/* Header */}
       <div style={{ 
         marginBottom: '32px' 
@@ -681,9 +728,8 @@ const MarketingComponent: React.FC = () => {
       </div>
 
       {/* Tab Navigation */}
-      <div style={{ 
-        backgroundColor: theme.headerBackground, 
-        padding: '20px',
+      <div className="mkt-tabs" style={{ 
+        padding: '0 0 8px 0',
         display: 'flex',
         flexDirection: 'column',
         gap: '16px',
@@ -705,6 +751,7 @@ const MarketingComponent: React.FC = () => {
               {group.tabs.map(tab => (
                 <button
                   key={tab.id}
+                  className={`mkt-tab${activeTab === tab.id ? ' mkt-tab-on' : ''}`}
                   onClick={() => setActiveTab(tab.id)}
                   style={{
                     padding: '10px 20px',
@@ -732,7 +779,7 @@ const MarketingComponent: React.FC = () => {
         maxWidth: '1400px',
         width: '100%',
         margin: '0 auto',
-        padding: '24px 20px',
+        padding: '24px 0',
         boxSizing: 'border-box',
         overflowX: 'hidden'
       }}>
@@ -748,7 +795,7 @@ const MarketingComponent: React.FC = () => {
           </div>
 
           {/* Add Persona Form */}
-          <div style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
+          <div className="mkt-glass" style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
             <h4 style={{ fontWeight: '600', marginBottom: '16px', fontSize: '16px', margin: '0 0 16px 0', color: theme.text }}>
               Add New Persona
             </h4>
@@ -945,7 +992,7 @@ const MarketingComponent: React.FC = () => {
             <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: theme.text }}>Keywords</h3>
             
             {/* Add Keyword Form */}
-            <div style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
+            <div className="mkt-glass" style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
               <div style={getFormGridStyle()}>
                 <input 
                   type="text"
@@ -1029,7 +1076,7 @@ const MarketingComponent: React.FC = () => {
             <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: theme.text }}>Tags</h3>
             
             {/* Add Tag Form */}
-            <div style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
+            <div className="mkt-glass" style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
               <div style={getFormGridStyle()}>
                 <input 
                   type="text"
@@ -1118,7 +1165,7 @@ const MarketingComponent: React.FC = () => {
           </div>
 
           {/* Add Strategy Form */}
-          <div style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
+          <div className="mkt-glass" style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
             <h4 style={{ fontWeight: '600', marginBottom: '16px', fontSize: '16px', margin: '0 0 16px 0', color: theme.text }}>
               Add New Strategy
             </h4>
@@ -1247,7 +1294,7 @@ const MarketingComponent: React.FC = () => {
           </div>
 
           {/* Add Channel Form */}
-          <div style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
+          <div className="mkt-glass" style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
             <h4 style={{ fontWeight: '600', marginBottom: '16px', fontSize: '16px', margin: '0 0 16px 0', color: theme.text }}>
               Add New Channel
             </h4>
@@ -1367,7 +1414,7 @@ const MarketingComponent: React.FC = () => {
           </div>
 
           {/* Add Intel Form */}
-          <div style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
+          <div className="mkt-glass" style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
             <h4 style={{ fontWeight: '600', marginBottom: '16px', fontSize: '16px', margin: '0 0 16px 0', color: theme.text }}>
               Add Intelligence Entry
             </h4>
@@ -1576,7 +1623,7 @@ const MarketingComponent: React.FC = () => {
           </div>
 
           {/* Add Research Insight Form */}
-          <div style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
+          <div className="mkt-glass" style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
             <h4 style={{ fontWeight: '600', marginBottom: '16px', fontSize: '16px', margin: '0 0 16px 0', color: theme.text }}>
               Add Research Insight
             </h4>
@@ -1674,7 +1721,7 @@ const MarketingComponent: React.FC = () => {
           </div>
 
           {/* Add Tool Form */}
-          <div style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
+          <div className="mkt-glass" style={{ marginBottom: '24px', padding: '20px', border: `1px solid ${theme.border}`, borderRadius: '8px', backgroundColor: isDarkMode ? '#111827' : '#f9fafb' }}>
             <h4 style={{ fontWeight: '600', marginBottom: '16px', fontSize: '16px', margin: '0 0 16px 0', color: theme.text }}>
               Add New Tool
             </h4>
