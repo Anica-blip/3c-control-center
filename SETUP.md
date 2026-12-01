@@ -6,6 +6,8 @@
 
 `3c-control-center` is Chef's private dashboard for the 3C Thread To Success™ community (repo name `3c-control-center`). A React and TypeScript app, built with Vite, that talks to the Supabase project **3C Control Center**. Content, scheduling, characters, chat, Voice Studio, marketing pages and settings live here. Chef is the only user.
 
+Component map (every tab, every file, what is Active and what is Parked): [docs/COMPONENT_MAP.md](docs/COMPONENT_MAP.md).
+
 ## 2. Addresses
 
 | What | Address |
@@ -94,6 +96,7 @@ Tables the dashboard touches: `content_posts`, `scheduled_posts`, `dashboard_pos
 
 | Date | Change | By |
 |---|---|---|
+| 1 Dec 2026 | Component map written (`docs/COMPONENT_MAP.md`) and linked from section 1; nothing marked for removal | Champ |
 | 1 Dec 2026 | One public key name (`VITE_SUPABASE_ANON_KEY`): error text in `TemplateLibrary.tsx` changed, line removed from `.env.example`, section 7 and open points updated; old runner script and old cron notes removed by Chef; `wrangler.toml.ready` added (not live); leaked-password protection on (3C Control Center) | Champ |
 | 1 Dec 2026 | `webchat_email_accounts` and `webchat_notification_counts` made owner-only (two named migrations with rollbacks, tested in a rolled-back transaction); section 4 corrected (42 tables, none with an "everyone" rule) | Champ |
 | 23 Nov 2026 | All 34 tables, 7 buckets and the risky functions brought to owner-only; all 28 edge functions and two workflows deleted by Chef; leaked-password protection on; SETUP.md sections 3, 4, 6, 8 and 9 updated; README security section updated. (SETUP.md had been overwritten with the Aurion bot's file by mistake on 23 Nov and was rebuilt from the 22 Nov version) | Champ |
