@@ -1,0 +1,105 @@
+/*
+ * 3C Control Centre - one theme file (CSS side)
+ * ==============================================
+ * One 3C dark look for the whole dashboard. Colours are CSS variables so every
+ * component can use the same values (var(--3c-...)). The same values are also
+ * exported for the inline styles in src/theme.ts - change a colour in BOTH files.
+ *
+ * Fonts are self-hosted from this site (public/static/fonts). Nothing is requested from
+ * Google or any other outside server. Licence: SIL Open Font License 1.1
+ * (see docs/FONT_LICENCES.md).
+ *
+ * Designed and Built with ❤️ by Claude (Anthropic) × Chef Anica · 3C Thread To Success™ Cooking Lab 🧪👨‍🍳
+ */
+
+@font-face {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url('/static/fonts/open-sans-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: 'Raleway';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/static/fonts/raleway-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root {
+  /* Backgrounds */
+  --3c-bg:            #0a0416;
+  --3c-bg-glow:       rgba(75, 31, 200, 0.18);
+  --3c-bg-sidebar:    rgba(10, 4, 22, 0.85);
+
+  /* Panes and cards (glass) */
+  --3c-card:          rgba(255, 255, 255, 0.04);
+  --3c-card-border:   rgba(255, 255, 255, 0.08);
+  --3c-card-hover:    rgba(123, 63, 228, 0.10);
+  --3c-card-hover-border: rgba(0, 212, 200, 0.25);
+
+  /* Text */
+  --3c-text:          #f0eaf8;
+  --3c-text-2:        #c8b8e8;
+  --3c-text-3:        #8878a8;
+
+  /* Purple (buttons, tabs) and accents */
+  --3c-purple:        #7b3fe4;
+  --3c-purple-light:  #c084fc;
+  --3c-btn-bg:        rgba(123, 63, 228, 0.15);
+  --3c-btn-border:    rgba(155, 89, 182, 0.40);
+  --3c-btn-bg-hover:  rgba(123, 63, 228, 0.28);
+  --3c-btn-border-hover: rgba(155, 89, 182, 0.65);
+  --3c-teal:          #00d4c8;
+  --3c-gold:          #c9a84c;
+
+  /* Status */
+  --3c-ok:            #10b981;
+  --3c-warn:          #f59e0b;
+  --3c-bad:           #ef4444;
+
+  /* Shape and fonts */
+  --3c-radius:        12px;
+  --3c-radius-sm:     8px;
+  --3c-font:          'Open Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --3c-font-label:    'Raleway', 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Page */
+body {
+  margin: 0;
+  background: var(--3c-bg);
+  color: var(--3c-text);
+  font-family: var(--3c-font);
+}
+
+/* Shared buttons: add class "cc-btn" (transparent light purple) */
+.cc-btn {
+  background: var(--3c-btn-bg);
+  border: 1px solid var(--3c-btn-border);
+  color: var(--3c-purple-light);
+  border-radius: var(--3c-radius-sm);
+  padding: 8px 16px;
+  font-family: var(--3c-font);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.cc-btn:hover {
+  background: var(--3c-btn-bg-hover);
+  border-color: var(--3c-btn-border-hover);
+  box-shadow: 0 0 18px rgba(123, 63, 228, 0.2);
+}
+
+/* Shared card: add class "cc-card" */
+.cc-card {
+  background: var(--3c-card);
+  border: 1px solid var(--3c-card-border);
+  border-radius: var(--3c-radius);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
