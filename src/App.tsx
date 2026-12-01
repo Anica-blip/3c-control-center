@@ -155,7 +155,7 @@ const withThemeWrapper = (WrappedComponent: React.ComponentType<any>) => {
             .content-manager select,
             .schedule-content select,
             .marketing-content select {
-              background: #1f1633 !important;
+              background-color: #1f1633 !important;
               color: #f0eaf8 !important;
               border-color: rgba(155, 89, 182, 0.35) !important;
             }
