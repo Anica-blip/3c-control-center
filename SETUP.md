@@ -8,6 +8,8 @@
 
 Component map (every tab, every file, what is Active and what is Parked): [docs/COMPONENT_MAP.md](docs/COMPONENT_MAP.md).
 
+**Look and layout (1 Dec 2026).** The dashboard has one 3C dark theme (`src/theme.ts` and `src/theme.css`, always changed together) and fonts kept inside the repo ([docs/FONT_LICENCES.md](docs/FONT_LICENCES.md); nothing is requested from Google). Below 768 px wide the sidebar folds into a ☰ menu and every tab lays out in one column; desktop is unchanged. The phone rules sit in each component's own `<style>` block, inside `@media (max-width: 768px)`. The Overview tab is its own file, `src/overviewcomponent.tsx`.
+
 ## 2. Addresses
 
 | What | Address |
@@ -81,21 +83,33 @@ Tables the dashboard touches: `content_posts`, `scheduled_posts`, `dashboard_pos
 | Not signed in: dashboard shows sign-in only | To run after each deploy |
 | Signed in with a non-owner account is signed out | To run when the login is next opened |
 | Wrong origin blocked | Not applicable to the dashboard itself |
+| Phone and desktop layout of every tab (390 px and 1280 px wide, in Chrome, with stand-in data) | Passed 1 Dec 2026; Chef checked each step on her own phone |
+| Schedule Manager Pending list with stand-in tables (scheduled, sent and hidden posts skipped; if a lookup fails nothing is skipped) | Passed 1 Dec 2026; Chef confirmed it on the live dashboard |
 
 ## 9. Open points
 
-- Screenshot Worker: remove or rebuild (section 5).
+- Screenshot Worker: remove or rebuild (section 5). **To check:** `main` holds `wrangler.toml` (the original, without `[observability] enabled = false`), and `wrangler.toml.ready` is **not** in the repo (an earlier line here said it was kept in the repo). Saving or changing `wrangler.toml` starts the deploy workflow, so nothing is changed until Chef decides (phase 3).
 - 11 pending rows in `dashboard_posts` (a code problem, to correct in a later dashboard job).
 - `package.json` may still mention old runners in places (to check when it is next opened). The old runner script `.github/scripts/github-actions-cron.ts` and the five old cron notes in `src/schedulecomponent/docs/` were removed by Chef on 1 Dec 2026.
 - Confirm Confirm email in the Supabase Auth settings.
-- `wrangler.toml.ready` (screenshot Worker with `[observability] enabled = false`) is kept in the repo, not live. Saving it as `wrangler.toml` starts the deploy workflow, so that waits for the Worker rebuild (phase 3).
-- Later dashboard job: the UI only (one 3C theme, one working area). Telegram posting and its text formatting are done by the `aurion-bot` Worker, and the schedule component works as it is: `schedulecomponent.tsx` is not changed except for look and layout. Also: the clean-up screen layout; handling of broken images in analytics (`media_removed_at`).
+- `wrangler.toml.ready` (screenshot Worker with `[observability] enabled = false`) is held by Chef, not in the repo. See the first point.
+- UI job (theme, phone layout, Overview): **done 1 Dec 2026** (see the change log). Telegram posting and its text formatting stay with the `aurion-bot` Worker; the schedule component keeps its behaviour. Still open: handling of broken images in analytics (`media_removed_at`).
+- **Brand Kit typography:** the real-font preview waits for Chef's font files and web licences (some fonts come from Canva Create); Chef and Chief settle the fonts first. The four `brand_font` rows still point at Google Fonts links, and the Admin font tool calls Google by design.
+- **Admin, Manage Templates:** the "Create New Template" button was removed; the template-builder form behind it is still in `src/admincomponents.tsx`, unreachable. Kept; only Chef's word "Retire?" removes it.
+- **Overview:** `NEXTUP_ON` (top of `overviewcomponent.tsx`) switches the "Next Up & Needs Attention" panel; the older activity feed is still behind `ACTIVITY_ON` (off). Chef is deciding what the panel should finally show.
+- **Parked file:** `src/overviewcomponent_parked.tsx` (the old Overview) is used by nothing; Chef is deleting it (1 Dec 2026).
+- `supabase/migrations` tidy-up (two "(1)" files, stale entries in `supabase/config.toml`) is left to the very end, with any SQL delivered last as zips.
 - Supabase Pro plan: Chef plans to cancel after the bill around 4 Dec 2026; export the data first.
 
 ## 10. Change log
 
 | Date | Change | By |
 |---|---|---|
+| 1 Dec 2026 | **Overview:** panel "Next Up & Needs Attention" (read only from `scheduled_posts`: next 3 queued posts; failed posts with the reason; posts past their time and not sent), refreshed every minute; switches `NEXTUP_ON` and `ACTIVITY_ON`; `overviewcomponent_parked.tsx` no longer needed | Champ |
+| 1 Dec 2026 | **Schedule Manager, Pending list:** a post no longer shows there once its `content_id` is in `scheduled_posts` (hidden rows included) or `dashboard_posts`, or after Chef deletes it from the dashboard. Rows stay on their tables and Content Manager keeps them. No database change; scheduling and the `aurion-bot` hand-over are unchanged. Phone layout: pending posts each in their own container, week view one row per day (month view scrolls sideways) | Champ |
+| 1 Dec 2026 | **Admin:** "Create New Template" button removed (form code kept, unreachable); Brand Kit colour cards fixed on phone. **Chat boxes (Jan and WebChat):** larger writing area, send as a ↑ symbol inside the box | Champ |
+| 1 Dec 2026 | **Phone layout:** sidebar folds into a ☰ menu below 768 px; Content, Marketing, Admin, Jan, Voice Studio, Schedule, WebChat, Settings and Overview lay out in one column; desktop unchanged | Champ |
+| 1 Dec 2026 | **One 3C dark theme:** `src/theme.ts`, `src/theme.css`, self-hosted fonts (Open Sans, Raleway) and `docs/FONT_LICENCES.md`; new frame and Overview in `src/overviewcomponent.tsx`; all tabs restyled; the Claude watermark kept in the Overview footer and on the sign-in screen. UI only: no table, Worker, login or edge function changed | Champ |
 | 1 Dec 2026 | Component map written (`docs/COMPONENT_MAP.md`) and linked from section 1; nothing marked for removal | Champ |
 | 1 Dec 2026 | One public key name (`VITE_SUPABASE_ANON_KEY`): error text in `TemplateLibrary.tsx` changed, line removed from `.env.example`, section 7 and open points updated; old runner script and old cron notes removed by Chef; `wrangler.toml.ready` added (not live); leaked-password protection on (3C Control Center) | Champ |
 | 1 Dec 2026 | `webchat_email_accounts` and `webchat_notification_counts` made owner-only (two named migrations with rollbacks, tested in a rolled-back transaction); section 4 corrected (42 tables, none with an "everyone" rule) | Champ |
