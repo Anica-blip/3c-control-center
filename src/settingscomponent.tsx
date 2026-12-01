@@ -736,6 +736,22 @@ const deleteExternalService = async (id) => {
       backgroundColor: isDarkMode ? '#111827' : '#f9fafb',
       transition: 'background-color 0.2s ease' 
     }}>
+      <style>{`
+        /* Phone layout (below 768px only; desktop above is untouched):
+           each Settings tab is its own stacked, full-width section. */
+        @media (max-width: 768px) {
+          .settings-content .st-tabs { flex-wrap: wrap; padding: 12px !important; gap: 8px !important; }
+          .settings-content .st-tabs button { flex: 1 1 100% !important; justify-content: flex-start !important; white-space: normal !important; }
+          .settings-content div[style*="display: grid"] { grid-template-columns: minmax(0, 1fr); }
+          .settings-content div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+          .settings-content div[style*="padding: 32px"] { padding: 14px !important; }
+          .settings-content div[style*="padding: 24px"] { padding: 12px !important; }
+          .settings-content div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 10px; }
+          .settings-content div[style*="min-width"] { min-width: 0 !important; }
+          .settings-content input, .settings-content textarea, .settings-content select { box-sizing: border-box; max-width: 100%; min-width: 0; }
+          .settings-content h2, .settings-content h3 { overflow-wrap: anywhere; }
+        }
+      `}</style>
       <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto' }}>
         
         <div style={{
@@ -745,7 +761,7 @@ const deleteExternalService = async (id) => {
           border: isDarkMode ? '1px solid #374151' : '1px solid #e5e7eb',
           marginBottom: '32px'
         }}>
-          <div style={{ 
+          <div className="st-tabs" style={{ 
             backgroundColor: isDarkMode ? '#334155' : '#f8fafc',
             padding: '20px',
             borderTopLeftRadius: '8px',
