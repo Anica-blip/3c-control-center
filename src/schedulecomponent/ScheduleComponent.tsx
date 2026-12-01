@@ -1581,7 +1581,7 @@ const handleDeletePendingPost = async (postId: string) => {
   ];
 
   return (
-    <div style={{
+    <div className="sch" style={{
       ...getContainerStyle(isDarkMode),
       width: '100%',
       maxWidth: '1100px',
@@ -1649,7 +1649,7 @@ const handleDeletePendingPost = async (postId: string) => {
       </div>
 
       {/* Quick Stats */}
-      <div style={{
+      <div className="sch-stats" style={{
         display: 'flex',
         gap: '12px',
         marginBottom: '24px',
@@ -1689,7 +1689,7 @@ const handleDeletePendingPost = async (postId: string) => {
       </div>
 
       {/* Tab Navigation */}
-      <div style={{
+      <div className="sch-tabs" style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(4, 1fr)',
         gap: '8px',
@@ -1700,6 +1700,7 @@ const handleDeletePendingPost = async (postId: string) => {
           return (
             <button
               key={tab.id}
+              className={`sch-tab${activeTab === tab.id ? ' sch-tab-on' : ''}`}
               onClick={() => setActiveTab(tab.id)}
               style={{
                 padding: '12px 8px',
