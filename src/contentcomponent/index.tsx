@@ -363,6 +363,24 @@ export default function ContentComponent() {
             background: rgba(123, 63, 228, 0.38) !important;
             border-color: #00d4c8 !important;
           }
+
+          /* Phone layout (below 768px only; desktop above is untouched):
+             every tab becomes its own full-width stacked section. */
+          @media (max-width: 768px) {
+            .content-manager > div { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; }
+            .content-manager div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+            .content-manager .cc-pair { grid-template-columns: minmax(0, 1fr); }
+            .content-manager div[style*="display: grid"] { min-width: 0; }
+            .content-manager .cc-tabs { flex-wrap: wrap; gap: 8px !important; }
+            .content-manager .cc-tabs button { flex: 1 1 100% !important; justify-content: flex-start !important; padding: 12px 16px !important; }
+            .content-manager .cc-glass[style] { padding: 14px !important; }
+            .content-manager select,
+            .content-manager input,
+            .content-manager textarea { max-width: 100% !important; }
+            .content-manager div[style*="max-width"] { max-width: 100% !important; }
+            .content-manager div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 10px; }
+            .content-manager h2, .content-manager h3 { overflow-wrap: anywhere; }
+          }
         `}</style>
 
         {/* Tabs */}
@@ -372,7 +390,7 @@ export default function ContentComponent() {
           borderRadius: '8px',
           border: `1px solid ${isDarkMode ? '#334155' : '#e5e7eb'}`
         }}>
-          <div style={{ display: 'flex', gap: '12px' }}>
+          <div className="cc-tabs" style={{ display: 'flex', gap: '12px' }}>
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
