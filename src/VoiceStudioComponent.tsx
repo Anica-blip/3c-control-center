@@ -290,16 +290,16 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
 
   // ── Theme ──────────────────────────────────────────
   const t = {
-    bg:          isDarkMode ? '#0f172a'  : '#f8fafc',
-    card:        isDarkMode ? '#1e293b'  : '#ffffff',
-    cardAlt:     isDarkMode ? '#334155'  : '#f1f5f9',
-    border:      isDarkMode ? '#475569'  : '#e2e8f0',
-    text:        isDarkMode ? '#f1f5f9'  : '#1e293b',
-    muted:       isDarkMode ? '#94a3b8'  : '#64748b',
-    purple:      '#7c3aed',
-    purpleLight: '#a78bfa',
-    purpleBg:    isDarkMode ? 'rgba(124,58,237,0.15)' : '#ede9fe',
-    shadow:      isDarkMode ? '0 4px 12px rgba(0,0,0,0.4)' : '0 4px 12px rgba(0,0,0,0.08)',
+    bg:          isDarkMode ? '#0a0416'  : '#f8fafc',
+    card:        isDarkMode ? 'rgba(123,63,228,0.07)'  : '#ffffff',
+    cardAlt:     isDarkMode ? '#1f1633'  : '#f1f5f9',
+    border:      isDarkMode ? 'rgba(155,89,182,0.30)'  : '#e2e8f0',
+    text:        isDarkMode ? '#f0eaf8'  : '#1e293b',
+    muted:       isDarkMode ? '#8878a8'  : '#64748b',
+    purple:      '#7b3fe4',
+    purpleLight: '#c084fc',
+    purpleBg:    isDarkMode ? 'rgba(123,63,228,0.15)' : '#ede9fe',
+    shadow:      isDarkMode ? 'none' : '0 4px 12px rgba(0,0,0,0.08)',
   };
 
   // ── Toast ──────────────────────────────────────────
@@ -324,9 +324,9 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
 
     // Full waveform bars with gradient
     const grad = ctx.createLinearGradient(0, 0, width, 0);
-    grad.addColorStop(0,   '#7c3aed');
-    grad.addColorStop(0.5, '#a78bfa');
-    grad.addColorStop(1,   '#7c3aed');
+    grad.addColorStop(0,   '#7b3fe4');
+    grad.addColorStop(0.5, '#c084fc');
+    grad.addColorStop(1,   '#7b3fe4');
     ctx.fillStyle = grad;
     const barW = width / waveformData.length;
     waveformData.forEach((v, i) => {
@@ -335,7 +335,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
     });
 
     // Dim inactive (trimmed-out) regions
-    const dimColor = isDarkMode ? 'rgba(15,23,42,0.72)' : 'rgba(248,250,252,0.72)';
+    const dimColor = isDarkMode ? 'rgba(10,4,22,0.72)' : 'rgba(248,250,252,0.72)';
     ctx.fillStyle  = dimColor;
     if (tS > 0)          ctx.fillRect(0,        0, toPx(tS),         height);
     if (tE < duration)   ctx.fillRect(toPx(tE), 0, width - toPx(tE), height);
@@ -751,7 +751,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
 
   // ── Render ─────────────────────────────────────────
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: t.bg, padding: '80px 20px 40px 20px' }}>
+    <div style={{ minHeight: '100%', backgroundColor: 'transparent', padding: '20px' }}>
 
       {/* Toast notification */}
       {toast && (
@@ -770,11 +770,11 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
         {/* ── Header ── */}
         <div style={{
           backgroundColor: t.card, borderRadius: '8px', padding: '20px', marginBottom: '20px',
-          border: `1px solid ${isDarkMode ? '#4c1d95' : '#7c3aed'}`, boxShadow: t.shadow
+          border: `1px solid ${isDarkMode ? 'rgba(155,89,182,0.30)' : '#7b3fe4'}`, boxShadow: t.shadow
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div>
-              <h1 style={{ fontSize: '20px', fontWeight: 'bold', color: isDarkMode ? '#a78bfa' : '#7c3aed', margin: '0 0 4px 0' }}>
+              <h1 style={{ fontSize: '20px', fontWeight: 'bold', color: isDarkMode ? '#c084fc' : '#7b3fe4', margin: '0 0 4px 0' }}>
                 🎙️ 3C Voice Studio
               </h1>
               <p style={{ color: t.muted, fontSize: '13px', margin: 0 }}>
@@ -783,12 +783,6 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
 
-              <div style={{
-                padding: '6px 14px', borderRadius: '20px', fontSize: '11px', fontWeight: '600',
-                backgroundColor: t.purpleBg, color: isDarkMode ? '#a78bfa' : '#7c3aed'
-              }}>
-                Designed and Built with ❤️ by Claude (Anthropic) × Chef Anica · 3C Thread To Success™
-              </div>
 
             </div>
           </div>
@@ -856,7 +850,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
             <div
               style={{
                 backgroundColor: t.card, borderRadius: '8px', padding: '20px',
-                border: `2px dashed ${isDragging ? '#7c3aed' : t.border}`,
+                border: `2px dashed ${isDragging ? '#7b3fe4' : t.border}`,
                 transition: 'border-color 0.2s', boxShadow: t.shadow
               }}
               onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
@@ -877,7 +871,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                   <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
                     <label style={{
                       display: 'inline-block', padding: '10px 24px', borderRadius: '6px',
-                      backgroundColor: '#7c3aed', color: 'white', fontWeight: '700', fontSize: '14px', cursor: 'pointer'
+                      backgroundColor: '#7b3fe4', color: 'white', fontWeight: '700', fontSize: '14px', cursor: 'pointer'
                     }}>
                       Browse File
                       <input type="file" accept="audio/*" style={{ display: 'none' }}
@@ -961,7 +955,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                       onClick={handleCanvasClick}
                       style={{
                         width: '100%', height: '80px', display: 'block',
-                        backgroundColor: isDarkMode ? '#0f172a' : '#f1f5f9',
+                        backgroundColor: isDarkMode ? '#150f22' : '#f1f5f9',
                         cursor: 'crosshair', borderRadius: '6px'
                       }}
                     />
@@ -969,7 +963,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
 
                   {/* Playhead time row */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', marginBottom: '8px' }}>
-                    <span style={{ fontSize: '12px', color: '#a78bfa', fontWeight: '700', fontFamily: 'monospace' }}>
+                    <span style={{ fontSize: '12px', color: '#c084fc', fontWeight: '700', fontFamily: 'monospace' }}>
                       ▶ {formatTime(playheadTime)}
                     </span>
                     <span style={{ fontSize: '10px', color: t.muted }}>click waveform to seek</span>
@@ -980,7 +974,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
 
                   {/* Playhead time row */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', marginBottom: '10px' }}>
-                    <span style={{ fontSize: '12px', color: '#a78bfa', fontWeight: '700', fontFamily: 'monospace' }}>
+                    <span style={{ fontSize: '12px', color: '#c084fc', fontWeight: '700', fontFamily: 'monospace' }}>
                       {formatTime(playheadTime)}
                     </span>
                     <span style={{ fontSize: '10px', color: t.muted }}>
@@ -1085,8 +1079,8 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                             style={{
                               flex: 2, padding: '12px', borderRadius: '8px', border: 'none',
                               fontWeight: '800', fontSize: '14px', cursor: 'pointer',
-                              backgroundColor: '#7c3aed', color: 'white',
-                              boxShadow: '0 4px 12px rgba(124,58,237,0.35)',
+                              backgroundColor: '#7b3fe4', color: 'white',
+                              boxShadow: '0 4px 12px rgba(123,63,228,0.35)',
                             }}>
                             ▶ REPLAY — hear {trimKeep === 'end'
                               ? `${formatTime(trimEnd!)} → ${formatTime(duration)}`
@@ -1165,7 +1159,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                 </div>
                 <label style={{
                   padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontSize: '12px',
-                  fontWeight: '700', backgroundColor: '#7c3aed', color: 'white', flexShrink: 0
+                  fontWeight: '700', backgroundColor: '#7b3fe4', color: 'white', flexShrink: 0
                 }}>
                   + Add Clip
                   <input type="file" accept="audio/*" multiple style={{ display: 'none' }}
@@ -1184,10 +1178,10 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                 {audioBuffer ? (
                   <div style={{
                     display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 12px',
-                    borderRadius: '6px', border: `1px solid ${isDarkMode ? 'rgba(124,58,237,0.4)' : '#c4b5fd'}`,
-                    backgroundColor: isDarkMode ? 'rgba(124,58,237,0.12)' : '#ede9fe'
+                    borderRadius: '6px', border: `1px solid ${isDarkMode ? 'rgba(123,63,228,0.4)' : '#c4b5fd'}`,
+                    backgroundColor: isDarkMode ? 'rgba(123,63,228,0.12)' : '#ede9fe'
                   }}>
-                    <span style={{ fontSize: '11px', fontWeight: '700', color: '#a78bfa', minWidth: '18px' }}>0</span>
+                    <span style={{ fontSize: '11px', fontWeight: '700', color: '#c084fc', minWidth: '18px' }}>0</span>
                     <span style={{ fontSize: '12px', color: t.text, fontWeight: '600', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                       title={audioFile?.name}>
                       📌 {audioFile?.name ?? 'Recorded audio'}
@@ -1213,7 +1207,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                     <button onClick={() => playMergeClip(clip)} title="Preview clip"
                       style={{
                         padding: '3px 8px', borderRadius: '4px', border: 'none', fontSize: '11px',
-                        backgroundColor: '#7c3aed', color: 'white', cursor: 'pointer', flexShrink: 0
+                        backgroundColor: '#7b3fe4', color: 'white', cursor: 'pointer', flexShrink: 0
                       }}>▶</button>
                     <button onClick={() => removeMergeClip(clip.id)} title="Remove clip"
                       style={{
@@ -1237,8 +1231,8 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                   style={{
                     width: '100%', padding: '12px', borderRadius: '8px', border: 'none',
                     fontWeight: '700', fontSize: '14px', cursor: 'pointer', transition: 'all 0.2s',
-                    backgroundColor: '#0891b2', color: 'white',
-                    boxShadow: '0 4px 12px rgba(8,145,178,0.3)', marginBottom: '10px'
+                    backgroundColor: '#0e9aa7', color: 'white',
+                    boxShadow: '0 4px 12px rgba(14,154,167,0.3)', marginBottom: '10px'
                   }}
                 >
                   🔀 Merge All into Main
@@ -1282,7 +1276,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                   <span style={{ fontSize: '13px', color: '#3b82f6', fontWeight: '700', whiteSpace: 'nowrap' }}>♂ Deeper</span>
                   <input type="range" min={-12} max={12} step={1} value={pitch}
                     onChange={e => setPitch(Number(e.target.value))}
-                    style={{ flex: 1, accentColor: '#7c3aed', cursor: 'pointer', height: '6px' }}
+                    style={{ flex: 1, accentColor: '#7b3fe4', cursor: 'pointer', height: '6px' }}
                   />
                   <span style={{ fontSize: '13px', color: '#ec4899', fontWeight: '700', whiteSpace: 'nowrap' }}>♀ Higher</span>
                 </div>
@@ -1406,9 +1400,9 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                   style={{
                     padding: '14px 8px', borderRadius: '8px', border: 'none', fontWeight: '700', fontSize: '13px',
                     cursor: (audioBuffer && !busy) ? 'pointer' : 'not-allowed', transition: 'all 0.2s',
-                    backgroundColor: !audioBuffer ? t.cardAlt : isPlaying ? '#dc2626' : isProcessing ? '#6d28d9' : '#7c3aed',
+                    backgroundColor: !audioBuffer ? t.cardAlt : isPlaying ? '#dc2626' : isProcessing ? '#6d28d9' : '#7b3fe4',
                     color: audioBuffer ? 'white' : t.muted,
-                    boxShadow: audioBuffer ? '0 4px 12px rgba(124,58,237,0.3)' : 'none'
+                    boxShadow: audioBuffer ? '0 4px 12px rgba(123,63,228,0.3)' : 'none'
                   }}>
                   {isProcessing && !isPlaying ? '⏳ Rendering…' : isPlaying ? '⏹ Stop' : '▶ Preview'}
                 </button>
@@ -1417,9 +1411,9 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                   style={{
                     padding: '14px 8px', borderRadius: '8px', border: 'none', fontWeight: '700', fontSize: '13px',
                     cursor: (audioBuffer && !busy) ? 'pointer' : 'not-allowed', transition: 'all 0.2s',
-                    backgroundColor: (audioBuffer && !busy) ? '#0891b2' : t.cardAlt,
+                    backgroundColor: (audioBuffer && !busy) ? '#0e9aa7' : t.cardAlt,
                     color: (audioBuffer && !busy) ? 'white' : t.muted,
-                    boxShadow: (audioBuffer && !busy) ? '0 4px 12px rgba(8,145,178,0.3)' : 'none'
+                    boxShadow: (audioBuffer && !busy) ? '0 4px 12px rgba(14,154,167,0.3)' : 'none'
                   }}>
                   {isProcessing ? '⏳…' : `⬇ .${saveFormat.toUpperCase()}`}
                 </button>
@@ -1478,7 +1472,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                       <button onClick={() => playLocalVoice(voice)}
                         style={{
                           flex: 1, padding: '6px', borderRadius: '4px', border: 'none',
-                          backgroundColor: playingVoiceId === voice.id ? '#dc2626' : '#7c3aed',
+                          backgroundColor: playingVoiceId === voice.id ? '#dc2626' : '#7b3fe4',
                           color: 'white', fontSize: '12px', fontWeight: '700', cursor: 'pointer'
                         }}>
                         {playingVoiceId === voice.id ? '⏹ Stop' : '▶ Play'}
@@ -1486,7 +1480,7 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
                       <button onClick={() => downloadLocalVoice(voice)}
                         style={{
                           flex: 1, padding: '6px', borderRadius: '4px', border: 'none',
-                          backgroundColor: '#0891b2', color: 'white', fontSize: '12px', fontWeight: '700', cursor: 'pointer'
+                          backgroundColor: '#0e9aa7', color: 'white', fontSize: '12px', fontWeight: '700', cursor: 'pointer'
                         }}>
                         ⬇
                       </button>
@@ -1505,8 +1499,8 @@ const VoiceStudioComponent: React.FC<VoiceStudioComponentProps> = ({ isDarkMode 
 
             <div style={{
               marginTop: '16px', padding: '12px', borderRadius: '6px',
-              backgroundColor: t.purpleBg, border: `1px solid ${isDarkMode ? 'rgba(124,58,237,0.4)' : '#c4b5fd'}`,
-              fontSize: '12px', color: isDarkMode ? '#a78bfa' : '#6d28d9', lineHeight: '1.6'
+              backgroundColor: t.purpleBg, border: `1px solid ${isDarkMode ? 'rgba(123,63,228,0.4)' : '#c4b5fd'}`,
+              fontSize: '12px', color: isDarkMode ? '#c084fc' : '#6d28d9', lineHeight: '1.6'
             }}>
               <strong>💡 Storage:</strong> Voices saved locally in this browser per persona. Hit ⬇ on any saved voice to download it to your device.
             </div>
