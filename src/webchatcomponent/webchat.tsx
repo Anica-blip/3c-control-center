@@ -364,40 +364,65 @@ function AurionWebchat({
       </div>
 
       {/* Input Section */}
-      <div style={baseStyles.inputSection}>
-        <div style={baseStyles.inputContainer}>
-          <textarea
-            value={inputMessage}
-            onChange={(e) => setInputMessage(e.target.value)}
-            onKeyPress={handleKeyPress}
-            placeholder="Type your message..."
-            disabled={isLoading}
-            style={{
-              ...baseStyles.input,
-              borderColor: inputMessage.trim() ? '#3b82f6' : baseStyles.input.border
-            }}
-            rows={1}
-          />
-          <button
-            onClick={sendMessage}
-            disabled={isLoading || !inputMessage.trim()}
-            style={{
-              ...baseStyles.sendButton,
-              backgroundColor: isLoading || !inputMessage.trim() ? '#9ca3af' : '#3b82f6'
-            }}
-            onMouseOver={(e) => {
-              if (!isLoading && inputMessage.trim()) {
-                e.currentTarget.style.backgroundColor = '#2563eb';
-              }
-            }}
-            onMouseOut={(e) => {
-              if (!isLoading && inputMessage.trim()) {
-                e.currentTarget.style.backgroundColor = '#3b82f6';
-              }
-            }}
-          >
-            {isLoading ? '...' : '↑'}
-          </button>
+      <div className="wc-input" style={baseStyles.inputSection}>
+        <div style={{ ...baseStyles.inputContainer, alignItems: 'stretch' }}>
+          <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+            <textarea
+              value={inputMessage}
+              onChange={(e) => setInputMessage(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Type your message..."
+              disabled={isLoading}
+              style={{
+                ...baseStyles.input,
+                display: 'block',
+                width: '100%',
+                boxSizing: 'border-box',
+                padding: '14px 56px 14px 16px',
+                fontSize: '16px',
+                minHeight: '110px',
+                maxHeight: '260px',
+                borderColor: inputMessage.trim() ? '#c084fc' : baseStyles.input.border
+              }}
+              rows={4}
+            />
+            <button
+              className="wc-send"
+              onClick={sendMessage}
+              disabled={isLoading || !inputMessage.trim()}
+              aria-label="Send"
+              title="Send (Enter)"
+              style={{
+                position: 'absolute',
+                right: '10px',
+                bottom: '10px',
+                width: '40px',
+                height: '40px',
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'transparent',
+                border: 'none',
+                color: '#c084fc',
+                textShadow: '0 0 12px rgba(192,132,252,0.65)',
+                fontSize: '34px',
+                fontWeight: 700,
+                lineHeight: 1,
+                cursor: isLoading || !inputMessage.trim() ? 'not-allowed' : 'pointer',
+                opacity: isLoading || !inputMessage.trim() ? 0.4 : 1,
+                transition: 'color 0.2s, opacity 0.2s'
+              }}
+              onMouseOver={(e) => {
+                if (!isLoading && inputMessage.trim()) e.currentTarget.style.color = '#e0b3ff';
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.color = '#c084fc';
+              }}
+            >
+              {isLoading ? '…' : '↑'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -580,11 +605,21 @@ function ChatManagerPublic({ isDarkMode }: ChatManagerPublicProps) {
   return (
     <div style={containerStyle}>
       <style>{`
+        /* Send arrow: a bare symbol in neon light purple (the dark-theme wrapper would turn it into a tile) */
+        .chat-content button.wc-send,
+        .chat-content button.wc-send:hover {
+          background: transparent !important;
+          background-color: transparent !important;
+          border: none !important;
+          color: #c084fc !important;
+        }
+        .chat-content button.wc-send:hover:not(:disabled) { color: #e0b3ff !important; }
         /* Phone layout (below 768px only; desktop above is untouched) */
         @media (max-width: 768px) {
           .chat-content h1 { font-size: 22px !important; }
           .chat-content div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 10px; }
           .chat-content div[style*="padding: 28px"] { padding: 14px !important; }
+          .chat-content .wc-input { padding: 12px !important; }
           .chat-content .wc-tabs { flex-wrap: wrap; gap: 8px !important; }
           .chat-content .wc-tabs button { flex: 1 1 100% !important; white-space: normal !important; }
           .chat-content div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
