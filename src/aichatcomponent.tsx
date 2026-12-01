@@ -174,17 +174,17 @@ const AIChatComponent: React.FC<AIChatComponentProps> = ({ isDarkMode = false, g
   const apiMessages = useRef<Array<{role: 'user' | 'assistant', content: string}>>([]);
 
   const theme = {
-    bg: isDarkMode ? '#1a202c' : '#ffffff',
-    bgSecondary: isDarkMode ? '#2d3748' : '#f8f9fa',
-    bgTertiary: isDarkMode ? '#4a5568' : '#e9ecef',
-    text: isDarkMode ? '#f7fafc' : '#2d3748',
-    textSecondary: isDarkMode ? '#e2e8f0' : '#4a5568',
-    textMuted: isDarkMode ? '#a0aec0' : '#718096',
-    border: isDarkMode ? '#4a5568' : '#e2e8f0',
-    primary: '#667eea',
-    primaryGradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    bg: isDarkMode ? '#150f22' : '#ffffff',
+    bgSecondary: isDarkMode ? 'rgba(123,63,228,0.07)' : '#f8f9fa',
+    bgTertiary: isDarkMode ? 'rgba(123,63,228,0.20)' : '#e9ecef',
+    text: isDarkMode ? '#f0eaf8' : '#2d3748',
+    textSecondary: isDarkMode ? '#c8b8e8' : '#4a5568',
+    textMuted: isDarkMode ? '#8878a8' : '#718096',
+    border: isDarkMode ? 'rgba(155,89,182,0.30)' : '#e2e8f0',
+    primary: '#7b3fe4',
+    primaryGradient: 'linear-gradient(135deg, #7b3fe4 0%, #9b59b6 100%)',
     success: '#28a745',
-    shadow: isDarkMode ? '0 4px 6px rgba(0, 0, 0, 0.3)' : '0 4px 6px rgba(0, 0, 0, 0.1)'
+    shadow: isDarkMode ? 'none' : '0 4px 6px rgba(0, 0, 0, 0.1)'
   };
 
   useEffect(() => {
@@ -1086,13 +1086,15 @@ You have full context from this session. Generate the post description package n
 
   return (
     <div style={{
-      minHeight: '100vh',
-      backgroundColor: isDarkMode ? '#0f172a' : '#f8fafc',
-      paddingTop: '80px',
-      padding: '80px 20px 20px 20px'
-    }}>
+      minHeight: '100%',
+      backgroundColor: 'transparent',
+      padding: '20px'
+    }} className="jan-chat">
       <style>
         {`
+          .jan-chat select, .jan-chat input, .jan-chat textarea { box-sizing: border-box; }
+          .jan-chat select option { background: #1f1633; color: #f0eaf8; }
+          .jan-chat ::placeholder { color: #8878a8; }
           @keyframes pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.5; }
@@ -1125,26 +1127,26 @@ You have full context from this session. Generate the post description package n
           display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000
         }}>
           <div style={{
-            backgroundColor: isDarkMode ? '#1e293b' : 'white',
+            backgroundColor: isDarkMode ? '#150f22' : 'white',
             borderRadius: '12px', padding: '28px', width: '90%', maxWidth: '680px',
             maxHeight: '80vh', display: 'flex', flexDirection: 'column',
             boxShadow: '0 20px 60px rgba(0,0,0,0.35)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-              <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: isDarkMode ? '#f1f5f9' : '#1e293b' }}>
+              <h2 style={{ margin: 0, fontSize: '20px', fontWeight: '700', color: isDarkMode ? '#f0eaf8' : '#1e293b' }}>
                 📚 My Documents
               </h2>
               <button onClick={() => setShowLibrary(false)}
-                style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: isDarkMode ? '#94a3b8' : '#64748b' }}>
+                style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: isDarkMode ? '#8878a8' : '#64748b' }}>
                 ✕
               </button>
             </div>
             {libraryLoading ? (
-              <div style={{ textAlign: 'center', padding: '40px', color: isDarkMode ? '#94a3b8' : '#64748b' }}>
+              <div style={{ textAlign: 'center', padding: '40px', color: isDarkMode ? '#8878a8' : '#64748b' }}>
                 Loading your documents...
               </div>
             ) : libraryDocs.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '40px', color: isDarkMode ? '#94a3b8' : '#64748b' }}>
+              <div style={{ textAlign: 'center', padding: '40px', color: isDarkMode ? '#8878a8' : '#64748b' }}>
                 No documents saved yet. Use 📚 Library to save your first document.
               </div>
             ) : (
@@ -1153,18 +1155,18 @@ You have full context from this session. Generate the post description package n
                   <div key={doc.id} onClick={() => loadDocumentById(doc.id, doc.title)}
                     style={{
                       padding: '14px 16px', borderRadius: '8px', marginBottom: '8px', cursor: 'pointer',
-                      border: `1px solid ${isDarkMode ? '#334155' : '#e2e8f0'}`,
-                      backgroundColor: isDarkMode ? '#0f172a' : '#f8fafc', transition: 'all 0.15s'
+                      border: `1px solid ${isDarkMode ? 'rgba(155,89,182,0.30)' : '#e2e8f0'}`,
+                      backgroundColor: isDarkMode ? '#0a0416' : '#f8fafc', transition: 'all 0.15s'
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.backgroundColor = isDarkMode ? '#1e293b' : '#e0f2fe'; e.currentTarget.style.borderColor = '#3b82f6'; }}
-                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = isDarkMode ? '#0f172a' : '#f8fafc'; e.currentTarget.style.borderColor = isDarkMode ? '#334155' : '#e2e8f0'; }}
+                    onMouseEnter={e => { e.currentTarget.style.backgroundColor = isDarkMode ? '#150f22' : '#e0f2fe'; e.currentTarget.style.borderColor = '#c084fc'; }}
+                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = isDarkMode ? '#0a0416' : '#f8fafc'; e.currentTarget.style.borderColor = isDarkMode ? 'rgba(155,89,182,0.30)' : '#e2e8f0'; }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div>
-                        <div style={{ fontWeight: '700', fontSize: '15px', color: isDarkMode ? '#f1f5f9' : '#1e293b', marginBottom: '4px' }}>
+                        <div style={{ fontWeight: '700', fontSize: '15px', color: isDarkMode ? '#f0eaf8' : '#1e293b', marginBottom: '4px' }}>
                           {doc.title}
                         </div>
-                        <div style={{ fontSize: '12px', color: isDarkMode ? '#94a3b8' : '#64748b' }}>
+                        <div style={{ fontSize: '12px', color: isDarkMode ? '#8878a8' : '#64748b' }}>
                           {doc.character && `${doc.character} · `}{doc.platform && `${doc.platform} · `}{doc.word_count ? `${doc.word_count} words` : ''}
                         </div>
                       </div>
@@ -1176,7 +1178,7 @@ You have full context from this session. Generate the post description package n
                         {doc.status}
                       </div>
                     </div>
-                    <div style={{ fontSize: '11px', color: isDarkMode ? '#64748b' : '#94a3b8', marginTop: '6px' }}>
+                    <div style={{ fontSize: '11px', color: isDarkMode ? '#8878a8' : '#94a3b8', marginTop: '6px' }}>
                       {new Date(doc.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </div>
                   </div>
@@ -1191,22 +1193,22 @@ You have full context from this session. Generate the post description package n
 
         {/* Dashboard Header */}
         <div style={{
-          backgroundColor: isDarkMode ? '#1e293b' : 'white',
-          boxShadow: isDarkMode ? '0 4px 6px -1px rgba(0,0,0,0.3)' : '0 4px 6px -1px rgba(0,0,0,0.1)',
+          backgroundColor: isDarkMode ? 'rgba(123,63,228,0.07)' : 'white',
+          boxShadow: isDarkMode ? 'none' : '0 4px 6px -1px rgba(0,0,0,0.1)',
           borderRadius: '8px', padding: '20px', marginBottom: '20px',
-          border: `1px solid ${isDarkMode ? '#334155' : '#3b82f6'}`
+          border: `1px solid ${isDarkMode ? 'rgba(155,89,182,0.30)' : '#3b82f6'}`
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <img src={janProfile} alt="Jan Profile" style={{
                 width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover',
-                border: `2px solid ${isDarkMode ? '#60a5fa' : '#3b82f6'}`
+                border: `2px solid ${isDarkMode ? '#c084fc' : '#3b82f6'}`
               }} />
               <div>
-                <h1 style={{ fontSize: '20px', fontWeight: 'bold', color: isDarkMode ? '#60a5fa' : '#3b82f6', margin: '0 0 4px 0' }}>
+                <h1 style={{ fontSize: '20px', fontWeight: 'bold', color: isDarkMode ? '#c084fc' : '#3b82f6', margin: '0 0 4px 0' }}>
                   Jan - AI Assistant
                 </h1>
-                <p style={{ color: isDarkMode ? '#94a3b8' : '#6b7280', fontSize: '14px', margin: '0' }}>
+                <p style={{ color: isDarkMode ? '#8878a8' : '#6b7280', fontSize: '14px', margin: '0' }}>
                   Your Right-Hand for Content Creation & Strategy
                 </p>
               </div>
@@ -1237,7 +1239,7 @@ You have full context from this session. Generate the post description package n
               })()}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: isOnline ? '#10b981' : '#ef4444', animation: isOnline ? 'pulse 2s infinite' : 'none' }} />
-                <span style={{ fontSize: '12px', color: isDarkMode ? '#94a3b8' : '#6b7280', fontWeight: '600' }}>
+                <span style={{ fontSize: '12px', color: isDarkMode ? '#8878a8' : '#6b7280', fontWeight: '600' }}>
                   {isOnline ? 'Online' : 'Offline'}
                 </span>
               </div>
