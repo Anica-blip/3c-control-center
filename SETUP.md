@@ -37,7 +37,7 @@ Removed on 22–23 Nov 2026 and no longer used: all 28 Supabase edge functions, 
 
 Tables the dashboard touches: `content_posts`, `scheduled_posts`, `dashboard_posts`, `dashboard_platform_assignments`, `post_platforms`, `character_profiles`, `social_platforms`, `telegram_configurations`, `dashboard_templates`, `external_services`, `media_content`, `pending_content_library`, `daily_schedule_prompts`, `brand_colors`, `brand_font`, `brand_guidelines`, `brand_logos`, `public_chat_sessions`, `public_chat_messages`.
 
-- Row Level Security is **on** for all of them, and since 22–23 Nov 2026 all 34 public tables are **owner-only** (`is_owner()`), as the Standard requires (section B). Chef signs in through the dashboard; any other signed-in account sees and changes nothing; visitors have no access.
+- Row Level Security is **on** for all of them, and since 22 Nov to 1 Dec 2026 all 42 public tables have Row Level Security and **none has an "everyone" rule**. The tables the dashboard uses are **owner-only** (`is_owner()`), as the Standard requires (section B); the exceptions are the visitor chat (insert only), the bot tables (service key only) and the cases listed below. (Correction of 1 Dec 2026: this line said "all 34", but `webchat_email_accounts` and `webchat_notification_counts` were still open until 1 Dec; both are owner-only now.) Chef signs in through the dashboard; any other signed-in account sees and changes nothing; visitors have no access.
 - `public_chat_sessions` and `public_chat_messages`: visitors do not sign in; they can only **add** chat rows (with size limits). Only the owner reads them.
 - `scheduled_posts` and `dashboard_posts`: owner-only; the `aurion-bot` Worker reaches them with its service key. `dashboard_posts` also has one extra owner-read rule.
 - The code also refers to `avatars`, `diagnostic_logs`, `pending_schedule`, `social_platforms_content` and `telegram_channels`, which do not exist as tables in the project today. (`media` is a Storage bucket.)
@@ -66,7 +66,7 @@ Tables the dashboard touches: `content_posts`, `scheduled_posts`, `dashboard_pos
 
 1. Change the code in the repo and commit to `main`.
 2. Vercel builds and publishes by itself (`vite build`, output `dist`).
-3. Environment variables are set in Vercel → Project → Settings → Environment Variables. Names are listed in `.env.example`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `REACT_APP_AUTHORIZED_USER`, `REACT_APP_TIMEZONE`. Vercel also holds `VITE_SUPABASE_PROJECT_ID` and `SYSTEM_USER_ID`. **Vercel must hold both public key names, with the same anon key as the value:** `VITE_SUPABASE_ANON_KEY` (the schedule part and the login read it) and `VITE_SUPABASE_PUBLISHABLE_KEY` (the content manager and the settings tab read it). Never put the service role key in any `VITE_` variable. A new or changed variable only applies after a Redeploy. The real `.env` is never committed; the repo's old `.env` used to supply `VITE_SUPABASE_PUBLISHABLE_KEY`, and when it was removed on 22 Nov 2026 the content manager and settings went empty until the variable was added in Vercel.
+3. Environment variables are set in Vercel → Project → Settings → Environment Variables. Names are listed in `.env.example`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `REACT_APP_AUTHORIZED_USER`, `REACT_APP_TIMEZONE`. Vercel also holds `VITE_SUPABASE_PROJECT_ID` and `SYSTEM_USER_ID`. **There is one public key name: `VITE_SUPABASE_ANON_KEY`** (the login, the schedule, the content manager, the settings tab and the webchat all read it). `VITE_SUPABASE_PUBLISHABLE_KEY` is no longer read by any code and is removed from Vercel (Chef, 1 Dec 2026). Never put the service role key in any `VITE_` variable. A new or changed variable only applies after a Redeploy. The real `.env` is never committed.
 4. Live check: open the dashboard in a private window. It must show the sign-in screen and nothing else until the owner signs in.
 5. Local work: copy `.env.example` to `.env`, fill in the values, `npm install`, `npm run dev`.
 
@@ -84,16 +84,18 @@ Tables the dashboard touches: `content_posts`, `scheduled_posts`, `dashboard_pos
 
 - Screenshot Worker: remove or rebuild (section 5).
 - 11 pending rows in `dashboard_posts` (a code problem, to correct in a later dashboard job).
-- `package.json` and the `docs/` notes still mention old runners in places; `docs/CRON_SETUP.md` describes the removed runners.
+- `package.json` may still mention old runners in places (to check when it is next opened). The old runner script `.github/scripts/github-actions-cron.ts` and the five old cron notes in `src/schedulecomponent/docs/` were removed by Chef on 1 Dec 2026.
 - Confirm Confirm email in the Supabase Auth settings.
-- Remove the unused Vercel variable `VITE_SUPABASE_PUBLISHABLE_KEY` only after one public key name is chosen in code (the code reads the public key under two names, `VITE_SUPABASE_ANON_KEY` and `VITE_SUPABASE_PUBLISHABLE_KEY`; a later dashboard job picks one).
-- Later dashboard job: Telegram HTML formatting; the clean-up screen layout; handling of broken images in analytics (`media_removed_at`).
+- `wrangler.toml.ready` (screenshot Worker with `[observability] enabled = false`) is kept in the repo, not live. Saving it as `wrangler.toml` starts the deploy workflow, so that waits for the Worker rebuild (phase 3).
+- Later dashboard job: the UI only (one 3C theme, one working area). Telegram posting and its text formatting are done by the `aurion-bot` Worker, and the schedule component works as it is: `schedulecomponent.tsx` is not changed except for look and layout. Also: the clean-up screen layout; handling of broken images in analytics (`media_removed_at`).
 - Supabase Pro plan: Chef plans to cancel after the bill around 4 Dec 2026; export the data first.
 
 ## 10. Change log
 
 | Date | Change | By |
 |---|---|---|
+| 1 Dec 2026 | One public key name (`VITE_SUPABASE_ANON_KEY`): error text in `TemplateLibrary.tsx` changed, line removed from `.env.example`, section 7 and open points updated; old runner script and old cron notes removed by Chef; `wrangler.toml.ready` added (not live); leaked-password protection on (3C Control Center) | Champ |
+| 1 Dec 2026 | `webchat_email_accounts` and `webchat_notification_counts` made owner-only (two named migrations with rollbacks, tested in a rolled-back transaction); section 4 corrected (42 tables, none with an "everyone" rule) | Champ |
 | 23 Nov 2026 | All 34 tables, 7 buckets and the risky functions brought to owner-only; all 28 edge functions and two workflows deleted by Chef; leaked-password protection on; SETUP.md sections 3, 4, 6, 8 and 9 updated; README security section updated. (SETUP.md had been overwritten with the Aurion bot's file by mistake on 23 Nov and was rebuilt from the 22 Nov version) | Champ |
 | 22 Nov 2026 | `VITE_SUPABASE_PUBLISHABLE_KEY` added in Vercel (it had only come from the removed `.env`); noted in section 7 | Champ |
 | 22 Nov 2026 | Old posting runners, Render and Railway files, `api/auth.ts`, the old posting workflow and the committed `.env` removed; `.env.example` added; three unused scripts removed from `package.json`; README.md and SETUP.md written to the Standard | Champ |
