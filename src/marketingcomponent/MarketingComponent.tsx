@@ -685,6 +685,15 @@ const MarketingComponent: React.FC = () => {
         }
         .mkt input, .mkt textarea, .mkt select { box-sizing: border-box !important; max-width: 100%; }
         .mkt option { background-color: #1f1633; color: #f0eaf8; }
+
+        /* Phone layout (below 768px only; desktop above is untouched) */
+        @media (max-width: 768px) {
+          .mkt h1 { font-size: 24px !important; }
+          .mkt div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+          .mkt .mkt-tabs button.mkt-tab { padding: 10px 14px !important; }
+          .mkt div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 10px; }
+          .mkt h2, .mkt h3 { overflow-wrap: anywhere; }
+        }
       `}</style>
 
       {/* Header */}
