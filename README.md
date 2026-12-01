@@ -37,6 +37,7 @@ What is inside:
 - **Scheduling** — a calendar and timeline of posts. A post is scheduled to a *runner* (a service type such as `aurion-bot`) and goes out at its time; sent posts are recorded in the dashboard.
 - **Characters** — profiles and avatars for Aurion, Caelum and Anica, so a post can carry its character.
 - **Chat** — the public web chat and its messages, and the AI chat manager.
+- **Overview** — the landing page: live counts, the next posts in the queue and anything that failed.
 - **Voice Studio** — the voice tools page.
 - **Marketing and settings** — marketing planning pages, platforms, Telegram settings, external service links and brand assets.
 
@@ -46,7 +47,7 @@ What is inside:
 
 | Part | What it uses |
 |---|---|
-| Front end | React 18 and TypeScript, built with Vite |
+| Front end | React 18 and TypeScript, built with Vite; one 3C dark theme, works on phone and desktop |
 | Database | Supabase, project **3C Control Center** (Postgres, Auth, Storage) |
 | Files | Supabase Storage (bucket `media`); Cloudflare R2 bucket `3c-control-center` for the screenshot Worker |
 | Workers | `jan-assistant` (Jan, called by the dashboard) and a screenshot Worker (`screenshot-worker.js`). The Aurion Telegram posting runs in the `aurion-bot` Worker (repo `aurion-3cmascot`). |
@@ -70,6 +71,8 @@ Addresses, services, settings and deploy steps are in [SETUP.md](SETUP.md).
 
 - [SETUP.md](SETUP.md) — every connection, setting, deploy step and test, in one place
 - [LEGAL_DISCLAIMER.md](LEGAL_DISCLAIMER.md) — legal terms
+- [docs/COMPONENT_MAP.md](docs/COMPONENT_MAP.md) — every tab and file, Active or Parked
+- [docs/FONT_LICENCES.md](docs/FONT_LICENCES.md) — the two fonts and their licences
 - `docs/` — older working notes (some describe runners that no longer exist; SETUP.md is the current record)
 
 ---
