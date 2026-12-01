@@ -98,13 +98,14 @@ Tables the dashboard touches: `content_posts`, `scheduled_posts`, `dashboard_pos
 - **Admin, Manage Templates:** the "Create New Template" button was removed; the template-builder form behind it is still in `src/admincomponents.tsx`, unreachable. Kept; only Chef's word "Retire?" removes it.
 - **Overview:** `NEXTUP_ON` (top of `overviewcomponent.tsx`) switches the "Next Up & Needs Attention" panel; the older activity feed is still behind `ACTIVITY_ON` (off). Chef is deciding what the panel should finally show.
 - **Parked file:** `src/overviewcomponent_parked.tsx` (the old Overview) is used by nothing; Chef is deleting it (1 Dec 2026).
-- `supabase/migrations` tidy-up (two "(1)" files, stale entries in `supabase/config.toml`) is left to the very end, with any SQL delivered last as zips.
-- Supabase Pro plan: Chef plans to cancel after the bill around 4 Dec 2026; export the data first.
+- `supabase/migrations` tidy-up: **done 1 Dec 2026.** The two "(1)" files are gone and `supabase/config.toml` was deleted by Chef (it only described local development; the live project does not read it). The 2025 migration files are kept as build history; any of them is removed only by Chef's word "Retire?". No SQL is waiting.
+- Supabase Pro plan: Chef is undecided about cancelling (1 Dec 2026). If she cancels, export the data first; leaked-password protection is a Pro feature and switches off then.
 
 ## 10. Change log
 
 | Date | Change | By |
 |---|---|---|
+| 1 Dec 2026 | Supabase tidy-up closed: "(1)" migration files and `supabase/config.toml` removed by Chef; Pro plan decision recorded as open; section 9 updated | Champ |
 | 1 Dec 2026 | **Overview:** panel "Next Up & Needs Attention" (read only from `scheduled_posts`: next 3 queued posts; failed posts with the reason; posts past their time and not sent), refreshed every minute; switches `NEXTUP_ON` and `ACTIVITY_ON`; `overviewcomponent_parked.tsx` no longer needed | Champ |
 | 1 Dec 2026 | **Schedule Manager, Pending list:** a post no longer shows there once its `content_id` is in `scheduled_posts` (hidden rows included) or `dashboard_posts`, or after Chef deletes it from the dashboard. Rows stay on their tables and Content Manager keeps them. No database change; scheduling and the `aurion-bot` hand-over are unchanged. Phone layout: pending posts each in their own container, week view one row per day (month view scrolls sideways) | Champ |
 | 1 Dec 2026 | **Admin:** "Create New Template" button removed (form code kept, unreachable); Brand Kit colour cards fixed on phone. **Chat boxes (Jan and WebChat):** larger writing area, send as a ↑ symbol inside the box | Champ |
