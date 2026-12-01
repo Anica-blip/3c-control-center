@@ -166,7 +166,7 @@ const supabaseAPI = {
         .from('brand_logos')
         .select('*')
         .eq('is_active', true)
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: true });
       
       if (error) {
         throw error;
@@ -1563,6 +1563,14 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
 
   return (
     <div style={{ padding: '20px', backgroundColor: theme.background }}>
+      <style>{`
+        /* Brand Kit: colour swatches show their real colour (the dark theme paints every box,
+           so swatches opt out through the --swatch value). Visual only. */
+        .admin-content div.cc-swatch[style] {
+          background: var(--swatch) !important;
+          border-color: #ffffff !important;
+        }
+      `}</style>
       {/* Loading Overlay */}
       {loading && (
         <div style={{
@@ -1850,13 +1858,14 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                 borderRadius: '8px',
                 border: `2px solid ${theme.borderColor}`
               }}>
-                <div style={{
+                <div className="cc-swatch" style={{
                   width: '60px',
                   height: '60px',
                   backgroundColor: newColor.hex,
+                  '--swatch': newColor.hex,
                   borderRadius: '8px',
                   border: `2px solid ${theme.borderColor}`
-                }}></div>
+                } as React.CSSProperties}></div>
                 <div>
                   <div style={{ fontSize: '16px', fontWeight: 'bold', color: theme.textPrimary, marginBottom: '4px' }}>
                     {newColor.name || 'New Colour'}
@@ -1963,14 +1972,15 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                   boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
-                    <div style={{
+                    <div className="cc-swatch" style={{
                       width: '64px',
                       height: '64px',
                       backgroundColor: color.hex_code || color.hex,
+                      '--swatch': color.hex_code || color.hex,
                       borderRadius: '12px',
                       border: '2px solid #ffffff',
                       boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.3)'
-                    }}></div>
+                    } as React.CSSProperties}></div>
                     <div>
                       <h4 style={{ margin: '0 0 6px 0', color: theme.textPrimary, fontSize: '16px', fontWeight: 'bold' }}>
                         {color.name}
