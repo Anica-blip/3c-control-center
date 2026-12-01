@@ -17,6 +17,16 @@ import { supabase } from './lib/supabaseClient';
 type ActivityItem = { icon: string; action: string; time: string; status: string; when?: number };
 
 // "5 min ago", "2 hours ago", "3 days ago"
+// Recent Activity panel: switched off for now (Chef is choosing what it should show).
+// Set to true to bring the old feed (newest posts, schedules and chat messages) back as it was.
+const ACTIVITY_ON = false;
+// Next Up + Needs Attention panel (read-only, from scheduled_posts). Set to false to go back to the blank panel.
+const NEXTUP_ON = true;
+
+type NextItem = { title: string; when: string; extra?: string };
+const niceDate = (iso: string): string =>
+  new Date(iso).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
 const timeAgo = (iso: string): string => {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
   const min = Math.floor(diff / 60000);
@@ -38,6 +48,8 @@ const OverviewComponent: React.FC = () => {
   const [liveChat, setLiveChat] = useState<number | null>(null);
   const [liveActivity, setLiveActivity] = useState<ActivityItem[] | null>(null);
   const [dbOk, setDbOk] = useState<boolean | null>(null);
+  const [nextUp, setNextUp] = useState<NextItem[] | null>(null);
+  const [attention, setAttention] = useState<NextItem[] | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -75,14 +87,50 @@ const OverviewComponent: React.FC = () => {
       }
     };
 
+    // Next Up = ready for the runner and still in the future. Needs Attention = failed, or past its time and not sent.
+    const loadNextUp = async () => {
+      if (!NEXTUP_ON) return;
+      const nowIso = new Date().toISOString();
+      const base = () => supabase
+        .from('scheduled_posts')
+        .select('title, scheduled_date, service_type, failure_reason, posting_status')
+        .eq('is_hidden', 'false')
+        .eq('is_deleted', 'false');
+      try {
+        const [up, failed, overdue] = await Promise.all([
+          base().eq('posting_status', 'pending').gte('scheduled_date', nowIso).order('scheduled_date', { ascending: true }).limit(3),
+          base().eq('posting_status', 'failed').order('scheduled_date', { ascending: false }).limit(5),
+          base().eq('posting_status', 'pending').lt('scheduled_date', nowIso).order('scheduled_date', { ascending: false }).limit(5)
+        ]);
+        if (cancelled) return;
+        setNextUp(up.error ? null : (up.data || []).map((r: any) => ({
+          title: r.title || 'Untitled post', when: r.scheduled_date ? niceDate(r.scheduled_date) : 'No date', extra: r.service_type || undefined
+        })));
+        if (failed.error && overdue.error) { setAttention(null); return; }
+        const items: NextItem[] = [];
+        (failed.data || []).forEach((r: any) => items.push({
+          title: r.title || 'Untitled post', when: r.scheduled_date ? niceDate(r.scheduled_date) : 'No date',
+          extra: 'Failed' + (r.failure_reason ? ': ' + r.failure_reason : '')
+        }));
+        (overdue.data || []).forEach((r: any) => items.push({
+          title: r.title || 'Untitled post', when: r.scheduled_date ? niceDate(r.scheduled_date) : 'No date',
+          extra: 'Past its time and not sent'
+        }));
+        setAttention(items.slice(0, 5));
+      } catch {
+        if (!cancelled) { setNextUp(null); setAttention(null); }
+      }
+    };
+
     const load = async () => {
+      loadNextUp();
       const [active, scheduled, chat, posts, sched, msgs] = await Promise.all([
         countRows('content_posts'),
         countRows('scheduled_posts', 'scheduled'),
         countRows('public_chat_messages'),
-        latest('content_posts', 'created_at', 'title'),
-        latest('scheduled_posts', 'created_at', 'title'),
-        latest('public_chat_messages', 'timestamp', null)
+        ACTIVITY_ON ? latest('content_posts', 'created_at', 'title') : Promise.resolve(null),
+        ACTIVITY_ON ? latest('scheduled_posts', 'created_at', 'title') : Promise.resolve(null),
+        ACTIVITY_ON ? latest('public_chat_messages', 'timestamp', null) : Promise.resolve(null)
       ]);
       if (cancelled) return;
 
@@ -296,11 +344,53 @@ const OverviewComponent: React.FC = () => {
           {/* Recent Activity */}
           <div className="ov-card" style={{ ...card, padding: '24px' }}>
             <h3 style={{ color: c.text, fontSize: '18px', fontWeight: 'bold', margin: '0 0 16px 0' }}>
-              📊 Recent Activity
-              {activityIsLive
+              📊 {NEXTUP_ON ? 'Next Up & Needs Attention' : 'Recent Activity'}
+              {!NEXTUP_ON && ACTIVITY_ON && (activityIsLive
                 ? <span style={{ ...tagStyle, color: c.teal }} title="Newest rows from your posts, schedule and chat tables">live</span>
-                : <span style={tagStyle} title="Fixed sample list - nothing to show from the database yet">sample</span>}
+                : <span style={tagStyle} title="Fixed sample list - nothing to show from the database yet">sample</span>)}
             </h3>
+            {NEXTUP_ON ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                {[
+                  { head: '⏭️ Next up', items: nextUp, empty: 'Nothing waiting in the queue.', tone: c.teal },
+                  { head: '⚠️ Needs attention', items: attention, empty: 'All clear ✅', tone: c.warn }
+                ].map(sec => (
+                  <div key={sec.head}>
+                    <p style={{ color: c.text2, fontSize: '12px', letterSpacing: '0.06em', textTransform: 'uppercase', margin: '0 0 8px 0' }}>{sec.head}</p>
+                    {sec.items === null ? (
+                      <p style={{ color: c.text3, fontSize: '12px', margin: 0 }}>Could not read this right now.</p>
+                    ) : sec.items.length === 0 ? (
+                      <p style={{ color: c.text3, fontSize: '13px', margin: 0 }}>{sec.empty}</p>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {sec.items.map((it, i) => (
+                          <div key={i} style={{
+                            padding: '10px 12px', backgroundColor: 'rgba(255, 255, 255, 0.04)',
+                            border: `1px solid ${c.cardBorder}`, borderLeft: `3px solid ${sec.tone}`, borderRadius: '6px'
+                          }}>
+                            <p style={{ color: c.text, fontSize: '13px', margin: '0 0 2px 0', overflowWrap: 'anywhere' }}>{it.title}</p>
+                            <p style={{ color: c.text3, fontSize: '11px', margin: 0, overflowWrap: 'anywhere' }}>
+                              {it.when}{it.extra ? ` · ${it.extra}` : ''}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+                <p style={{ color: c.text3, fontSize: '11px', margin: 0 }}>
+                  To re-send a failed post: Schedule Manager → Status Management → Save Template, then schedule it again.
+                </p>
+              </div>
+            ) : !ACTIVITY_ON ? (
+              <div style={{
+                padding: '28px 16px', textAlign: 'center',
+                border: `1px dashed ${c.cardBorder}`, borderRadius: '8px'
+              }}>
+                <p style={{ color: c.text2, fontSize: '14px', margin: '0 0 6px 0' }}>Reserved for something useful</p>
+                <p style={{ color: c.text3, fontSize: '12px', margin: 0 }}>Chef is choosing what goes here.</p>
+              </div>
+            ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {recentActivity.map((activity, index) => (
                 <div key={index} style={{
@@ -326,6 +416,7 @@ const OverviewComponent: React.FC = () => {
                 </div>
               ))}
             </div>
+            )}
           </div>
         </div>
 
