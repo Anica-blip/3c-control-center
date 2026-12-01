@@ -579,6 +579,19 @@ function ChatManagerPublic({ isDarkMode }: ChatManagerPublicProps) {
 
   return (
     <div style={containerStyle}>
+      <style>{`
+        /* Phone layout (below 768px only; desktop above is untouched) */
+        @media (max-width: 768px) {
+          .chat-content h1 { font-size: 22px !important; }
+          .chat-content div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 10px; }
+          .chat-content div[style*="padding: 28px"] { padding: 14px !important; }
+          .chat-content .wc-tabs { flex-wrap: wrap; gap: 8px !important; }
+          .chat-content .wc-tabs button { flex: 1 1 100% !important; white-space: normal !important; }
+          .chat-content div[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+          .chat-content input, .chat-content textarea, .chat-content select { box-sizing: border-box; max-width: 100%; min-width: 0; }
+          .chat-content h2, .chat-content h3 { overflow-wrap: anywhere; }
+        }
+      `}</style>
       {/* Header */}
       <div style={{ 
         marginBottom: '32px',
@@ -606,7 +619,7 @@ function ChatManagerPublic({ isDarkMode }: ChatManagerPublicProps) {
       </div>
 
       {/* Navigation Tabs */}
-      <div style={tabsContainerStyle}>
+      <div className="wc-tabs" style={tabsContainerStyle}>
         <button
           onClick={() => setActiveTab('chat')}
           style={tabStyle(activeTab === 'chat')}
