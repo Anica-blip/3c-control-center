@@ -8,22 +8,24 @@ export const getTheme = () => {
     isDarkMode,
     theme: isDarkMode ? {
       // Dark theme matching your dashboard
-      primary: '#60a5fa',
-      primaryHover: '#3b82f6',
-      secondary: '#94a3b8',
-      background: '#0f172a', // Main dashboard background
-      cardBg: '#1e293b',     // Card/component background  
-      border: '#334155',     // Borders
-      text: '#f8fafc',       // Main text
-      textSecondary: '#94a3b8', // Secondary text
+      // 3C palette (same colours as the rest of the dashboard). Keep these as 6-digit hex:
+      // other files add an opacity suffix (e.g. `${theme.primary}20`).
+      primary: '#7b3fe4',
+      primaryHover: '#9b59b6',
+      secondary: '#c8b8e8',
+      background: '#0a0416', // Main dashboard background
+      cardBg: '#150f22',     // Card/component background
+      border: '#3a2d5c',     // Borders
+      text: '#f0eaf8',       // Main text
+      textSecondary: '#8878a8', // Secondary text
       success: '#10b981',
       warning: '#f59e0b', 
       danger: '#ef4444',
       // Tab specific colors
-      pending: '#60a5fa',
-      calendar: '#10b981',
-      status: '#f59e0b',
-      templates: '#a855f7'
+      pending: '#c084fc',
+      calendar: '#00d4c8',
+      status: '#c9a84c',
+      templates: '#9b59b6'
     } : {
       // Light theme (fallback)
       primary: '#2563eb',
@@ -48,14 +50,15 @@ export const getTheme = () => {
 export const getContainerStyle = (isDarkMode: boolean) => {
   const { theme } = getTheme();
   
+  // Outer container is invisible on the dark 3C theme (sections carry the glass look).
   return {
-    backgroundColor: theme.background,
+    backgroundColor: isDarkMode ? 'transparent' : theme.background,
     color: theme.text,
     borderRadius: '8px',
     padding: '24px',
     fontFamily: 'ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
     minHeight: '600px',
-    border: `1px solid ${theme.border}`
+    border: isDarkMode ? 'none' : `1px solid ${theme.border}`
   };
 };
 
@@ -285,8 +288,54 @@ export const getCSSAnimations = () => {
       transition: transform 0.2s ease;
     }
     
+    /* ===== Schedule Manager: 3C look + phone layout (visual only, no behaviour) ===== */
+    .schedule-content div.sch[style] {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      min-height: 0 !important;
+    }
+    .schedule-content div.sch-stats[style] {
+      background: rgba(123, 63, 228, 0.07) !important;
+      border: 1px solid rgba(155, 89, 182, 0.25) !important;
+      border-radius: 12px !important;
+    }
+    .schedule-content .sch-tabs button.sch-tab {
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    }
+    .schedule-content .sch-tabs button.sch-tab:hover { background: rgba(123, 63, 228, 0.16) !important; }
+    .schedule-content .sch-tabs button.sch-tab.sch-tab-on {
+      background: rgba(123, 63, 228, 0.38) !important;
+      border-color: #00d4c8 !important;
+    }
+    .schedule-content .sch input,
+    .schedule-content .sch select,
+    .schedule-content .sch textarea { box-sizing: border-box; max-width: 100%; }
+
+    @media (max-width: 768px) {
+      .schedule-content .sch-stats { flex-wrap: wrap; }
+      .schedule-content .sch-stats > div { flex-wrap: wrap; row-gap: 8px; }
+      .schedule-content .sch-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; margin-bottom: 20px !important; }
+      .schedule-content .sch-tabs button.sch-tab { transform: none !important; }
+      .schedule-content .sch div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: minmax(0, 1fr) !important; }
+      .schedule-content .sch div[style*="minmax(350px"] { grid-template-columns: minmax(0, 1fr) !important; }
+      .schedule-content .sch div[style*="min-width"] { min-width: 0 !important; }
+      .schedule-content .sch div[style*="justify-content: space-between"] { flex-wrap: wrap; gap: 10px; }
+      /* Month and week calendars keep seven day columns and scroll sideways inside their own box. */
+      .schedule-content .sch div[style*="repeat(7, 1fr)"] {
+        grid-template-columns: repeat(7, minmax(96px, 1fr)) !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      .schedule-content .sch div[style*="repeat(7, 1fr)"][style*="gap: 8px"] {
+        grid-template-columns: repeat(7, minmax(150px, 1fr)) !important;
+      }
+    }
+
     .hover-glow:hover {
-      box-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
+      box-shadow: 0 0 20px rgba(123, 63, 228, 0.3);
       transition: box-shadow 0.2s ease;
     }
   `;
