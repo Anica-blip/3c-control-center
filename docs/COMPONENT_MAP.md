@@ -1,6 +1,6 @@
 # Component Map — 3C Control Center
 
-> Repo path: `docs/COMPONENT_MAP.md`. Written by Champ, 1 December 2026, from the code on `main` (read only). Names only; no secret values.
+> Repo path: `docs/COMPONENT_MAP.md`. Written by Champ, 1 December 2026, from the code on `main` (read only); updated the same day after the UI job. Names only; no secret values.
 
 **Chef's rule for this phase:** nothing is deleted because it looks unused. Every file below is one of three: **Active** (reached from `main.tsx` → `App.tsx` → a tab), **Parked** (not reached today; kept) or **Retire?** (only a proposal; Chef decides each file by name). Nothing is marked Retire? in this map. When in doubt, a file is Parked.
 
@@ -16,7 +16,7 @@ Shared by the frame and the tabs: `lib/supabaseClient.ts` (the one Supabase clie
 
 | Tab id | Label | Entry file | Files | Tables | Buckets | Database functions | Status |
 |---|---|---|---|---|---|---|---|
-| `overview` | Overview | `(inside src/App.tsx)` | 1 | — | — | `is_owner` | Active |
+| `overview` | Overview | `overviewcomponent.tsx` | 1 | `content_posts`, `scheduled_posts`, `public_chat_messages` | — | `is_owner` | Active |
 | `content-manager` | Content | `contentcomponent/index.tsx` | 9 | `character_profiles`, `content_posts`, `pending_content_library`, `scheduled_posts`, `social_platforms`, `telegram_configurations` | `content-media` | — | Active |
 | `webchat-public` | Webchat | `webchatcomponent/webchat.tsx` | 5 | `webchat_email_accounts`, `webchat_notification_counts` | — | — | Active |
 | `schedule-manager` | Schedule | `schedulecomponent/index.tsx` | 11 | `character_profiles`, `content_posts`, `dashboard_templates`, `external_services`, `keywords`, `scheduled_posts`, `social_platforms`, `telegram_configurations` | `content-media` | `increment_template_usage` | Active |
@@ -30,7 +30,7 @@ All tabs read and write the database as the signed-in owner, through the shared 
 
 ### Notes per tab
 
-**Overview** — Defined inside `App.tsx` (the `OverviewComponent`, line ~353). Shows quick-link tiles to the other tabs, a clock, and **fixed sample numbers and sample activity text** (for example "Active Posts 24", "Chat Messages 156"). It does not read the database. Chef will use it as the first place to try the new 3C style.
+**Overview** — Its own file since 1 Dec 2026 (`overviewcomponent.tsx`, imported by `App.tsx`; this replaces the earlier inline version). Quick-link tiles, a clock, live counts (Active Posts, Scheduled, Chat Messages), a system-status line from the database, and the panel **Next Up & Needs Attention** (read only from `scheduled_posts`; switch `NEXTUP_ON`; the older activity feed is behind `ACTIVITY_ON`, off). Engagement and the % badges are still fixed sample values, tagged "sample". The Claude watermark is in its footer.
 
 **Content** — Internal tabs: Create New Content, Template Library, Supabase Database. Saved posts list. The screenshot helper `screenshotapi.ts` belongs to the on-hold screenshot Worker (phase 3).
 
@@ -51,7 +51,7 @@ All tabs read and write the database as the signed-in owner, through the shared 
 ### Files per tab
 
 **Overview** (1)  
-`App.tsx` (58 KB)
+`overviewcomponent.tsx` (about 25 KB)
 
 **Content** (9)  
 `contentcomponent/EnhancedContentCreationForm.tsx` (103 KB), `contentcomponent/SavedPostsList.tsx` (14 KB), `contentcomponent/SupabaseConnection.tsx` (6 KB), `contentcomponent/TemplateLibrary.tsx` (36 KB), `contentcomponent/index.tsx` (14 KB), `contentcomponent/screenshotapi.ts` (7 KB), `contentcomponent/supabaseAPI.ts` (33 KB), `contentcomponent/types.ts` (1 KB), `contentcomponent/utils.ts` (4 KB)
@@ -76,6 +76,8 @@ All tabs read and write the database as the signed-in owner, through the shared 
 
 **AI Chat Manager** (5)  
 `aichatcomponent.tsx` (107 KB), `assets/jan-profile.png` (661 KB), `utils/defaultTemplates.ts` (8 KB), `utils/janChatStorage.ts` (8 KB), `utils/janProjectStorage.ts` (10 KB)
+
+**Update 1 Dec 2026 (UI job):** new shared files `theme.ts` and `theme.css` (the one 3C dark theme; always changed together) and `public/static/fonts/` (Open Sans, Raleway; see `docs/FONT_LICENCES.md`). Every tab now has its phone rules inside its own file. In the Schedule tab, the Pending list also skips posts that are already scheduled or sent. The Schedule files not reached from `App.tsx` (section 3c) are unchanged.
 
 ## 3. Parked (not reached from `App.tsx` today; all kept)
 
@@ -162,7 +164,7 @@ Visitor chat, a test page, an older sign-in screen and four placeholder files fo
 | `integration/supabase/use-mobile.tsx` | 1 KB | 0 (0) | nothing | — |  |
 | `integration/supabase/use-toast.ts` | 4 KB | 1 (1) | nothing | — |  |
 | `lib/utils.ts` | 0 KB | 0 (0) | `components/ui/final_ui_components.ts`, `components/ui/more_missing_components.ts`, `components/ui/chart_components.ts`, `components/ui/remaining_ui_components.ts`, `components/Dashboard/DashboardSidebar.tsx` | — |  |
-| `overviewcomponent.tsx` | 22 KB | 1 (1) | nothing | content_posts, dashboard_posts, scheduled_posts |  |
+| `overviewcomponent_parked.tsx` | 22 KB | 1 (1) | nothing | content_posts, dashboard_posts, scheduled_posts |  |
 | `pages/notfound_page.ts` | 0 KB | 0 (0) | nothing | — |  |
 | `schedulecomponent/api/contentAPI.ts` | 10 KB | 2 (0) | nothing | content_posts |  |
 | `schedulecomponent/components/CalendarView.tsx` | 20 KB | 4 (0) | nothing | — |  |
@@ -174,7 +176,7 @@ Visitor chat, a test page, an older sign-in screen and four placeholder files fo
 | `vite-env.d.ts` | 0 KB | 0 (0) | nothing | — |  |
 | `webchatcomponent/Emailproviders.ts` | 6 KB | 0 (0) | nothing | — |  |
 
-Notes: the six files in `schedulecomponent/` (`CalendarView`, `PendingTab`, `StatusManagement`, `TemplateManager`, `contentAPI`, `statusUtils`) import each other and the active schedule files, but nothing imports them; they look like a split of the schedule screen that was not wired in. `overviewcomponent.tsx` imports `./supabaseAPI`, which does not exist in `src/`. `hooks/` and `integration/supabase/` hold the same two helpers twice. `headercontrols.tsx` has no imports and nothing imports it.
+Notes: the six files in `schedulecomponent/` (`CalendarView`, `PendingTab`, `StatusManagement`, `TemplateManager`, `contentAPI`, `statusUtils`) import each other and the active schedule files, but nothing imports them; they look like a split of the schedule screen that was not wired in. `overviewcomponent_parked.tsx` (the old Overview, replaced on 1 Dec 2026; Chef is deleting it) imports `./supabaseAPI`, which does not exist in `src/`. `hooks/` and `integration/supabase/` hold the same two helpers twice. `headercontrols.tsx` has no imports and nothing imports it.
 
 ### 3d. Assets and other files in `src/`
 
