@@ -415,6 +415,15 @@ function App() {
   const [loginNotice, setLoginNotice] = useState('');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [showLanguageDropdown, setShowLanguageDropdown] = useState(false);
+  // Mobile: folding sidebar menu (only used below 768px; desktop is unchanged)
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const onResize = () => { if (window.innerWidth > 768) setMenuOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('resize', onResize); window.removeEventListener('keydown', onKey); };
+  }, []);
   
   const { t, setLanguage: setI18nLanguage } = useI18n();
 
@@ -593,7 +602,7 @@ function App() {
   // Main authenticated app
   return (
     <ThemeContext.Provider value={{ isDarkMode }}>
-      <div style={{
+      <div className="cc-root" style={{
         display: 'flex',
         minHeight: '100vh',
         backgroundColor: theme.colors.bg,
@@ -603,8 +612,38 @@ function App() {
         color: theme.colors.text,
         fontFamily: theme.font
       }}>
+        <style>{`
+          .cc-burger { display: none; }
+          .cc-scrim { display: none; }
+          @media (max-width: 768px) {
+            .cc-side {
+              position: fixed !important;
+              top: 0; left: 0;
+              height: 100vh; height: 100dvh !important;
+              width: 280px !important;
+              max-width: 85vw;
+              z-index: 3000;
+              transform: translateX(-105%);
+              transition: transform 0.25s ease;
+            }
+            .cc-side.cc-open { transform: translateX(0); box-shadow: 0 0 40px rgba(0, 0, 0, 0.6); }
+            .cc-scrim.cc-open {
+              display: block;
+              position: fixed; inset: 0;
+              background: rgba(0, 0, 0, 0.55);
+              z-index: 2999;
+            }
+            .cc-burger { display: flex; }
+            .cc-strip { padding: 0 12px !important; gap: 8px !important; }
+            .cc-main > div { padding-left: 12px !important; padding-right: 12px !important; }
+          }
+        `}</style>
+
+        {/* Dark scrim behind the folded menu (mobile only) */}
+        <div className={`cc-scrim${menuOpen ? ' cc-open' : ''}`} onClick={() => setMenuOpen(false)} />
+
         {/* Sidebar Navigation */}
-        <div style={{
+        <div className={`cc-side${menuOpen ? ' cc-open' : ''}`} style={{
           width: '280px',
           flexShrink: 0,
           position: 'sticky',
@@ -645,7 +684,7 @@ function App() {
             {navigationItems.map((item) => (
               <button
                 key={item.id}
-                onClick={() => setActiveSection(item.id)}
+                onClick={() => { setActiveSection(item.id); setMenuOpen(false); }}
                 style={{
                   ...(activeSection === item.id ? tabActive : tabStyle),
                   width: '100%',
@@ -676,7 +715,7 @@ function App() {
             {bottomNavItem.available && (
               <button
                 key={bottomNavItem.id}
-                onClick={() => setActiveSection(bottomNavItem.id)}
+                onClick={() => { setActiveSection(bottomNavItem.id); setMenuOpen(false); }}
                 style={{
                   width: '100%',
                   padding: '12px 15px',
@@ -722,7 +761,7 @@ function App() {
 
           {/* Header strip - avatar, language, logout */}
           {isAuthenticated && (
-            <div style={{
+            <div className="cc-strip" style={{
               position: 'sticky',
               top: 0,
               zIndex: 1000,
@@ -738,6 +777,28 @@ function App() {
               WebkitBackdropFilter: 'blur(16px)',
               borderBottom: '1px solid rgba(0, 212, 200, 0.12)'
             }}>
+              {/* ☰ menu button (mobile only) */}
+              <button
+                className="cc-burger"
+                onClick={() => setMenuOpen(true)}
+                aria-label="Open menu"
+                style={{
+                  marginRight: 'auto',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '40px',
+                  height: '40px',
+                  background: theme.colors.btnBg,
+                  border: `1px solid ${theme.colors.btnBorder}`,
+                  borderRadius: theme.radiusSm,
+                  color: theme.colors.text,
+                  fontSize: '20px',
+                  cursor: 'pointer'
+                }}
+              >
+                ☰
+              </button>
+
               {/* Avatar with Online Status - First Position */}
               {githubUser && (
                 <div style={{ position: 'relative' }}>
@@ -887,7 +948,7 @@ function App() {
           )}
 
           {/* MAIN CONTENT AREA - the one working area */}
-          <div style={{ flex: '1', minWidth: 0 }}>
+          <div className="cc-main" style={{ flex: '1', minWidth: 0 }}>
           {activeSection === 'overview' && <OverviewComponent />}
           {activeSection === 'content-manager' && (
             <div style={{ 
