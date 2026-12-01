@@ -503,7 +503,7 @@ export const TemplateLibrary: React.FC<TemplateLibraryProps> = ({
               fontSize: '12px',
               margin: '0'
             }}>
-              Check your Supabase environment variables (VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY)
+              Check your Supabase environment variables (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)
             </p>
           </div>
         )}
