@@ -11,37 +11,22 @@ import { ThemeConfig } from '../types';
  * Dark mode preference is stored in localStorage
  */
 export const getTheme = (): { theme: ThemeConfig; isDarkMode: boolean } => {
-  const isDarkMode = localStorage.getItem('darkMode') === 'true';
+  // One 3C dark theme for the whole dashboard (the old saved "darkMode" flag is no longer used).
+  const isDarkMode = true;
 
-  const theme: ThemeConfig = isDarkMode
-    ? {
-        // Dark Mode Theme
-        background: '#0f172a',
-        cardBg: '#1e293b',
-        text: '#f1f5f9',
-        textSecondary: '#cbd5e1',
-        border: '#334155',
-        primary: '#3b82f6',
-        success: '#10b981',
-        danger: '#ef4444',
-        warning: '#f59e0b',
-        inputBg: '#334155',
-        inputBorder: '#475569'
-      }
-    : {
-        // Light Mode Theme
-        background: '#f8fafc',
-        cardBg: '#ffffff',
-        text: '#0f172a',
-        textSecondary: '#64748b',
-        border: '#e2e8f0',
-        primary: '#3b82f6',
-        success: '#10b981',
-        danger: '#ef4444',
-        warning: '#f59e0b',
-        inputBg: '#ffffff',
-        inputBorder: '#cbd5e1'
-      };
+  const theme: ThemeConfig = {
+    background: '#0a0416',
+    cardBg: '#150f22',
+    text: '#f0eaf8',
+    textSecondary: '#c8b8e8',
+    border: 'rgba(255, 255, 255, 0.10)',
+    primary: '#7b3fe4',
+    success: '#10b981',
+    danger: '#ef4444',
+    warning: '#f59e0b',
+    inputBg: '#1f1633',
+    inputBorder: 'rgba(155, 89, 182, 0.35)'
+  };
 
   return { theme, isDarkMode };
 };
@@ -72,9 +57,8 @@ export const fontStyle = {
  * Main container style for the marketing component
  */
 export const getContainerStyle = (isDarkMode: boolean): React.CSSProperties => ({
-  minHeight: '100vh',
-  backgroundColor: isDarkMode ? '#0f172a' : '#f8fafc',
-  padding: '24px',
+  backgroundColor: 'transparent',
+  padding: '0',
   ...fontStyle
 });
 
@@ -82,20 +66,18 @@ export const getContainerStyle = (isDarkMode: boolean): React.CSSProperties => (
  * Card/Section container style
  */
 export const getCardStyle = (isDarkMode: boolean): React.CSSProperties => ({
-  backgroundColor: isDarkMode ? '#1e293b' : '#ffffff',
-  borderRadius: '12px',
-  padding: '24px',
-  boxShadow: isDarkMode
-    ? '0 4px 6px rgba(0, 0, 0, 0.3)'
-    : '0 1px 3px rgba(0, 0, 0, 0.1)',
-  border: `1px solid ${isDarkMode ? '#334155' : '#e5e7eb'}`
+  backgroundColor: 'transparent',
+  borderRadius: '0',
+  padding: '0',
+  boxShadow: 'none',
+  border: 'none'
 });
 
 /**
  * Header section style
  */
 export const getHeaderStyle = (isDarkMode: boolean): React.CSSProperties => ({
-  borderBottom: `1px solid ${isDarkMode ? '#334155' : '#e5e7eb'}`,
+  borderBottom: `1px solid ${isDarkMode ? 'rgba(255, 255, 255, 0.08)' : '#e5e7eb'}`,
   paddingBottom: '16px',
   marginBottom: '20px'
 });
@@ -106,7 +88,7 @@ export const getHeaderStyle = (isDarkMode: boolean): React.CSSProperties => ({
 export const getSectionTitleStyle = (isDarkMode: boolean): React.CSSProperties => ({
   fontSize: '24px',
   fontWeight: '700',
-  color: isDarkMode ? '#f1f5f9' : '#0f172a',
+  color: isDarkMode ? '#f0eaf8' : '#0f172a',
   margin: '0 0 8px 0'
 });
 
@@ -115,7 +97,7 @@ export const getSectionTitleStyle = (isDarkMode: boolean): React.CSSProperties =
  */
 export const getSectionDescriptionStyle = (isDarkMode: boolean): React.CSSProperties => ({
   fontSize: '14px',
-  color: isDarkMode ? '#cbd5e1' : '#64748b',
+  color: isDarkMode ? '#c8b8e8' : '#64748b',
   margin: '0'
 });
 
@@ -138,11 +120,11 @@ export const getFormGridStyle = (): React.CSSProperties => ({
 export const getInputStyle = (isDarkMode: boolean): React.CSSProperties => ({
   width: '100%',
   padding: '12px 16px',
-  border: `1px solid ${isDarkMode ? '#475569' : '#cbd5e1'}`,
+  border: `1px solid ${isDarkMode ? 'rgba(155, 89, 182, 0.35)' : '#cbd5e1'}`,
   borderRadius: '8px',
   fontSize: '14px',
-  backgroundColor: isDarkMode ? '#334155' : '#ffffff',
-  color: isDarkMode ? '#f1f5f9' : '#0f172a',
+  backgroundColor: isDarkMode ? '#1f1633' : '#ffffff',
+  color: isDarkMode ? '#f0eaf8' : '#0f172a',
   outline: 'none',
   transition: 'border-color 0.2s ease',
   fontFamily: 'inherit'
@@ -154,11 +136,11 @@ export const getInputStyle = (isDarkMode: boolean): React.CSSProperties => ({
 export const getTextareaStyle = (isDarkMode: boolean): React.CSSProperties => ({
   width: '100%',
   padding: '12px 16px',
-  border: `1px solid ${isDarkMode ? '#475569' : '#cbd5e1'}`,
+  border: `1px solid ${isDarkMode ? 'rgba(155, 89, 182, 0.35)' : '#cbd5e1'}`,
   borderRadius: '8px',
   fontSize: '14px',
-  backgroundColor: isDarkMode ? '#334155' : '#ffffff',
-  color: isDarkMode ? '#f1f5f9' : '#0f172a',
+  backgroundColor: isDarkMode ? '#1f1633' : '#ffffff',
+  color: isDarkMode ? '#f0eaf8' : '#0f172a',
   outline: 'none',
   transition: 'border-color 0.2s ease',
   fontFamily: 'inherit',
@@ -172,11 +154,11 @@ export const getTextareaStyle = (isDarkMode: boolean): React.CSSProperties => ({
 export const getSelectStyle = (isDarkMode: boolean): React.CSSProperties => ({
   width: '100%',
   padding: '12px 16px',
-  border: `1px solid ${isDarkMode ? '#475569' : '#cbd5e1'}`,
+  border: `1px solid ${isDarkMode ? 'rgba(155, 89, 182, 0.35)' : '#cbd5e1'}`,
   borderRadius: '8px',
   fontSize: '14px',
-  backgroundColor: isDarkMode ? '#334155' : '#ffffff',
-  color: isDarkMode ? '#f1f5f9' : '#0f172a',
+  backgroundColor: isDarkMode ? '#1f1633' : '#ffffff',
+  color: isDarkMode ? '#f0eaf8' : '#0f172a',
   outline: 'none',
   transition: 'border-color 0.2s ease',
   fontFamily: 'inherit',
@@ -194,11 +176,11 @@ export const getSelectStyle = (isDarkMode: boolean): React.CSSProperties => ({
 export const getFileInputStyle = (isDarkMode: boolean): React.CSSProperties => ({
   width: '100%',
   padding: '12px 16px',
-  border: `1px solid ${isDarkMode ? '#475569' : '#cbd5e1'}`,
+  border: `1px solid ${isDarkMode ? 'rgba(155, 89, 182, 0.35)' : '#cbd5e1'}`,
   borderRadius: '8px',
   fontSize: '14px',
-  backgroundColor: isDarkMode ? '#334155' : '#ffffff',
-  color: isDarkMode ? '#f1f5f9' : '#0f172a',
+  backgroundColor: isDarkMode ? '#1f1633' : '#ffffff',
+  color: isDarkMode ? '#f0eaf8' : '#0f172a',
   cursor: 'pointer',
   fontFamily: 'inherit'
 });
@@ -212,11 +194,11 @@ export const getFileInputStyle = (isDarkMode: boolean): React.CSSProperties => (
  */
 export const getPrimaryButtonStyle = (isDarkMode: boolean, disabled: boolean = false): React.CSSProperties => ({
   padding: '12px 24px',
-  backgroundColor: disabled ? (isDarkMode ? '#475569' : '#cbd5e1') : '#3b82f6',
+  backgroundColor: disabled ? (isDarkMode ? '#475569' : '#cbd5e1') : 'rgba(123, 63, 228, 0.28)',
   color: '#ffffff',
   fontSize: '14px',
   fontWeight: '600',
-  border: 'none',
+  border: '1px solid rgba(155, 89, 182, 0.5)',
   borderRadius: '8px',
   cursor: disabled ? 'not-allowed' : 'pointer',
   transition: 'all 0.2s ease',
