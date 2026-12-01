@@ -1663,20 +1663,25 @@ You have full context from this session. Generate the post description package n
             )}
 
             <div style={{ display: 'flex', gap: '12px', marginBottom: '10px' }}>
-              <textarea
-                placeholder="Ask Jan anything... (paste text here for Jan to work on)"
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !isLoading) { e.preventDefault(); handleSendMessage(); } }}
-                disabled={isLoading}
-                rows={3}
-                lang="en-GB" spellCheck={true}
-                style={{ flex: 1, padding: '12px 16px', backgroundColor: theme.bgSecondary, color: theme.text, border: `2px solid ${theme.border}`, borderRadius: '8px', fontSize: '14px', outline: 'none', opacity: isLoading ? 0.6 : 1, resize: 'vertical', fontFamily: 'inherit', lineHeight: '1.5', minHeight: '48px' }}
-              />
-              <button onClick={handleSendMessage} disabled={isLoading}
-                style={{ padding: '12px 24px', background: isLoading ? theme.bgTertiary : theme.primaryGradient, color: isLoading ? theme.textMuted : 'white', border: 'none', borderRadius: '8px', cursor: isLoading ? 'not-allowed' : 'pointer', fontWeight: '600', fontSize: '14px', transition: 'all 0.2s' }}>
-                {isLoading ? '...' : 'Send'}
-              </button>
+              <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+                <textarea
+                  placeholder="Ask Jan anything... (paste text here for Jan to work on)"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !isLoading) { e.preventDefault(); handleSendMessage(); } }}
+                  disabled={isLoading}
+                  rows={5}
+                  lang="en-GB" spellCheck={true}
+                  style={{ display: 'block', width: '100%', boxSizing: 'border-box', padding: '14px 56px 14px 16px', backgroundColor: theme.bgSecondary, color: theme.text, border: `2px solid ${theme.border}`, borderRadius: '8px', fontSize: '16px', outline: 'none', opacity: isLoading ? 0.6 : 1, resize: 'vertical', fontFamily: 'inherit', lineHeight: '1.5', minHeight: '130px' }}
+                />
+                <button onClick={handleSendMessage} disabled={isLoading}
+                  aria-label="Send" title="Send (Enter)"
+                  style={{ position: 'absolute', right: '10px', bottom: '26px', width: '40px', height: '40px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', color: isLoading ? theme.textMuted : '#c084fc', textShadow: isLoading ? 'none' : '0 0 12px rgba(192,132,252,0.65)', fontSize: '34px', fontWeight: '700', lineHeight: 1, cursor: isLoading ? 'not-allowed' : 'pointer', transition: 'color 0.2s' }}
+                  onMouseOver={(e) => { if (!isLoading) e.currentTarget.style.color = '#e0b3ff'; }}
+                  onMouseOut={(e) => { if (!isLoading) e.currentTarget.style.color = '#c084fc'; }}>
+                  {isLoading ? '…' : '↑'}
+                </button>
+              </div>
             </div>
 
             <div style={{ display: 'flex', gap: '10px' }}>
