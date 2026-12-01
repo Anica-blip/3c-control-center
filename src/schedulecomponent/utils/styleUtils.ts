@@ -319,6 +319,10 @@ export const getCSSAnimations = () => {
       .schedule-content .sch-stats > div { flex-wrap: wrap; row-gap: 8px; }
       .schedule-content .sch-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; margin-bottom: 20px !important; }
       .schedule-content .sch-tabs button.sch-tab { transform: none !important; }
+      /* Pending cards: text full width, buttons underneath, each post stays in its own container. */
+      .schedule-content .sch .sch-pcard { flex-direction: column !important; align-items: stretch !important; gap: 14px; }
+      .schedule-content .sch .sch-pcard > div { width: 100%; max-width: 100%; }
+      .schedule-content .sch .sch-pact { margin-left: 0 !important; flex-wrap: wrap; gap: 10px !important; }
       .schedule-content .sch div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: minmax(0, 1fr) !important; }
       .schedule-content .sch div[style*="minmax(350px"] { grid-template-columns: minmax(0, 1fr) !important; }
       .schedule-content .sch div[style*="min-width"] { min-width: 0 !important; }
@@ -332,6 +336,9 @@ export const getCSSAnimations = () => {
       .schedule-content .sch div[style*="repeat(7, 1fr)"][style*="gap: 8px"] {
         grid-template-columns: repeat(7, minmax(150px, 1fr)) !important;
       }
+      /* Week view: one row per day instead of seven squeezed columns (month keeps sideways scroll). */
+      .schedule-content .sch div.sch-week[style] { grid-template-columns: minmax(0, 1fr) !important; overflow: visible !important; }
+      .schedule-content .sch div.sch-week > div { min-height: 0 !important; }
     }
 
     .hover-glow:hover {
