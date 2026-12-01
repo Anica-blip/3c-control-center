@@ -684,27 +684,6 @@ function AdminTemplatesTab({ theme }: { theme: any }) {
         Create, edit, and manage your content templates
       </p>
       
-      {/* Template Builder Toggle */}
-      <div style={{ marginBottom: '30px' }}>
-        <button
-          onClick={() => setShowBuilder(!showBuilder)}
-          style={{
-            padding: '12px 24px',
-            backgroundColor: theme.buttonPrimary,
-            color: '#ffffff',
-            border: 'none',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            fontSize: '14px',
-            fontWeight: 'bold',
-            boxShadow: '0 2px 6px rgba(59, 130, 246, 0.25)',
-            transition: 'all 0.2s ease'
-          }}
-        >
-          {showBuilder ? 'View Templates' : 'Create New Template'}
-        </button>
-      </div>
-
       {showBuilder ? (
         <div style={{ 
           padding: '30px', 
@@ -1584,6 +1563,22 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
         .admin-content div.cc-swatch[style] {
           background: var(--swatch) !important;
           border-color: #ffffff !important;
+          flex-shrink: 0;
+        }
+        /* Phone: smaller swatch and smaller labels so every colour card keeps the same shape */
+        @media (max-width: 768px) {
+          .admin-content div.cc-swatch[style] {
+            width: 40px !important;
+            height: 40px !important;
+            min-width: 40px;
+            border-radius: 10px !important;
+          }
+          .admin-content .cc-colour-card { padding: 14px !important; }
+          .admin-content .cc-colour-card h4 { font-size: 13px !important; margin-bottom: 2px !important; overflow-wrap: anywhere; }
+          .admin-content .cc-colour-card div[style*="monospace"] { font-size: 12px !important; }
+          .admin-content .cc-colour-card p { font-size: 12px !important; margin-bottom: 14px !important; }
+          .admin-content .cc-colour-card > div:first-child { gap: 10px !important; margin-bottom: 12px !important; }
+          .admin-content div[style*="padding: 30px"] { padding: 14px !important; }
         }
       `}</style>
       {/* Loading Overlay */}
@@ -1979,7 +1974,7 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
               {brandColors.map(color => (
-                <div key={color.id} style={{
+                <div key={color.id} className="cc-colour-card" style={{
                   padding: '25px',
                   border: `1px solid ${theme.borderColor}`,
                   borderRadius: '12px',
