@@ -483,8 +483,25 @@ export default function ScheduleComponent() {
       } else {
         console.log('✅ Fetched content_posts:', contentData?.length || 0, 'posts');
         
+        // Pending shows only posts that have not been scheduled or sent yet.
+        // A content_posts row stays on its table (Content Manager keeps it), but it is
+        // skipped here once its content_id is in scheduled_posts (hidden ones included)
+        // or in dashboard_posts (already sent), or when it was deleted from the dashboard.
+        // If either lookup fails, nothing is skipped, so a post is never lost from view.
+        const [{ data: schedIds, error: schedIdsError }, { data: sentIds, error: sentIdsError }] = await Promise.all([
+          supabase.from('scheduled_posts').select('content_id'),
+          supabase.from('dashboard_posts').select('content_id')
+        ]);
+        const alreadyDone = new Set<string>();
+        if (!schedIdsError) (schedIds || []).forEach((r: any) => r.content_id && alreadyDone.add(r.content_id));
+        if (!sentIdsError) (sentIds || []).forEach((r: any) => r.content_id && alreadyDone.add(r.content_id));
+        const pendingContentData = (contentData || []).filter((post: any) =>
+          !(post.content_id && alreadyDone.has(post.content_id)) && String(post.is_hidden) !== 'true'
+        );
+        console.log('📋 content_posts still pending:', pendingContentData.length, 'of', (contentData || []).length);
+
         // Fetch platform details for content posts
-        const contentWithPlatforms = await Promise.all((contentData || []).map(async (post) => {
+        const contentWithPlatforms = await Promise.all(pendingContentData.map(async (post) => {
           if (post.selected_platforms && Array.isArray(post.selected_platforms)) {
             const platformIds = post.selected_platforms;
             // Try social_platforms first, then telegram_channels
@@ -1810,7 +1827,7 @@ const handleDeletePendingPost = async (postId: string) => {
                       padding: '20px',
                       overflow: 'hidden'
                     }}>
-                      <div style={{
+                      <div className="sch-pcard" style={{
                         display: 'flex',
                         alignItems: 'flex-start',
                         justifyContent: 'space-between'
@@ -2094,7 +2111,7 @@ const handleDeletePendingPost = async (postId: string) => {
                           </div>
                         </div>
                         
-                        <div style={{
+                        <div className="sch-pact" style={{
                           display: 'flex',
                           alignItems: 'center',
                           gap: '12px',
@@ -2411,7 +2428,7 @@ const handleDeletePendingPost = async (postId: string) => {
 
     {/* ============ WEEK VIEW ============ */}
     {calendarView === 'week' && (
-      <div style={{
+      <div className="sch-week" style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(7, 1fr)',
         gap: '8px'
