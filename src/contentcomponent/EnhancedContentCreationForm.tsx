@@ -965,7 +965,7 @@ const EnhancedContentCreationForm = ({
   };
   
   return (
-    <div style={{
+    <div className="cc-plain" style={{
       backgroundColor: isDarkMode ? '#1e293b' : 'white',
       boxShadow: isDarkMode ? '0 4px 6px -1px rgba(0, 0, 0, 0.3)' : '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
       border: `1px solid ${isDarkMode ? '#334155' : '#3b82f6'}`,
@@ -1018,7 +1018,7 @@ const EnhancedContentCreationForm = ({
       </div>
 
       {/* Character Profile Section */}
-      <div style={{
+      <div className="cc-glass" style={{
         backgroundColor: isDarkMode ? '#334155' : '#f8fafc',
         borderRadius: '8px',
         padding: '16px',
@@ -1181,7 +1181,7 @@ const EnhancedContentCreationForm = ({
       </div>
 
       {/* Template Builder Style Selections */}
-      <div style={{
+      <div className="cc-glass" style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(2, 1fr)',
         gap: '16px',
@@ -1192,7 +1192,7 @@ const EnhancedContentCreationForm = ({
         borderRadius: '8px',
         border: `1px solid ${isDarkMode ? '#475569' : '#3b82f6'}`,
         marginBottom: '24px',
-        width: '85%'
+        width: '100%'
       }}>
         {/* Selection dropdowns with consistent styling */}
         {[
@@ -1309,13 +1309,13 @@ const EnhancedContentCreationForm = ({
       {/* FIXED ISSUE #1: UK English - "Optimisation" not "Optimization" */}
       {/* Platform-Specific Field Information */}
       {fieldConfig && (
-        <div style={{
+        <div className="cc-glass" style={{
           backgroundColor: isDarkMode ? '#1e3a8a30' : '#dbeafe',
           border: `1px solid ${isDarkMode ? '#60a5fa' : '#3b82f6'}`,
           borderRadius: '8px',
           padding: '16px',
           marginBottom: '24px',
-          width: '85%'
+          width: '100%'
         }}>
           <h4 style={{
             fontSize: '14px',
@@ -1346,7 +1346,7 @@ const EnhancedContentCreationForm = ({
       )}
 
       {/* Media Upload */}
-      <div style={{ marginBottom: '24px', width: '85%' }}>
+      <div style={{ marginBottom: '24px', width: '100%' }}>
         <label style={{
           display: 'block',
           fontSize: '16px',
@@ -1357,6 +1357,7 @@ const EnhancedContentCreationForm = ({
           Media Upload
         </label>
         
+        <div className="cc-pair">
         {/* File Upload Area */}
         <div
           onClick={() => fileInputRef.current?.click()}
@@ -1430,7 +1431,7 @@ const EnhancedContentCreationForm = ({
         </div>
 
         {/* URL Input Section */}
-        <div style={{
+        <div className="cc-glass" style={{
           backgroundColor: isDarkMode ? '#334155' : '#f9fafb',
           border: `1px solid ${isDarkMode ? '#475569' : '#e5e7eb'}`,
           borderRadius: '8px',
@@ -1512,6 +1513,8 @@ const EnhancedContentCreationForm = ({
           }}>
             Add interactive links, external tools, or web resources to your post
           </div>
+        </div>
+
         </div>
 
         {/* Uploaded Files and URLs */}
@@ -1622,13 +1625,14 @@ const EnhancedContentCreationForm = ({
 {/* CONTENT FIELDS - WITH i18n */}
 <div style={{ 
   display: 'grid', 
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))',
   gap: '16px', 
   marginBottom: '24px',
-  width: '85%'
+  width: '100%'
 }}>
   {/* TITLE FIELD - WITH i18n */}
   {(!fieldConfig || fieldConfig.title?.show !== false) && (
-    <div>
+    <div style={{ gridColumn: '1 / -1' }}>
       <label style={{
         display: 'block',
         fontSize: '16px',
@@ -1720,7 +1724,7 @@ const EnhancedContentCreationForm = ({
   )}
 
   {/* DESCRIPTION FIELD - WITH i18n */}
-  <div>
+  <div style={{ gridColumn: '1 / -1' }}>
     <label style={{
       display: 'block',
       fontSize: '16px',
@@ -1916,7 +1920,7 @@ const EnhancedContentCreationForm = ({
   </div>
 
   {/* HASHTAGS FIELD - WITH i18n */}
-  <div>
+  <div style={{ gridColumn: '1 / -1' }}>
     <label style={{
       display: 'block',
       fontSize: '16px',
@@ -1926,7 +1930,7 @@ const EnhancedContentCreationForm = ({
     }}>
       {t('content.hashtags')}
     </label>
-    <div style={{
+    <div className="cc-glass" style={{
       backgroundColor: isDarkMode ? '#334155' : '#f9fafb',
       border: `1px solid ${isDarkMode ? '#475569' : '#e5e7eb'}`,
       borderRadius: '8px',
@@ -2112,7 +2116,7 @@ const EnhancedContentCreationForm = ({
 </div>
 
 {/* Platform Selection for Publishing */}
-      <div style={{ marginBottom: '24px', width: '85%' }}>
+      <div style={{ marginBottom: '24px', width: '100%' }}>
         <label style={{
           display: 'block',
           fontSize: '16px',
@@ -2130,6 +2134,7 @@ const EnhancedContentCreationForm = ({
           {activePlatforms.map((platform) => (
             <label
               key={platform.id}
+              className={`cc-tile${selectedPlatforms.includes(platform.id) ? ' cc-tile-on' : ''}`}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -2780,4 +2785,3 @@ const EnhancedContentCreationForm = ({
 };
 
 export { EnhancedContentCreationForm };
-      
