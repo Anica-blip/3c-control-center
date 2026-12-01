@@ -1,23 +1,119 @@
 // Repo path: src/overviewcomponent.tsx
-// Overview tab - the page you land on. Moved out of App.tsx (same content, same sample
-// numbers, same quick actions); restyled to the one 3C dark theme (src/theme.ts).
-// Nothing here reads the database yet - the figures and the activity list are fixed samples.
+// Overview tab - the page you land on. Restyled to the one 3C dark theme (src/theme.ts).
+// Connected to the database (read-only counts and latest rows, owner login only):
+//   Active Posts  = rows in content_posts          Scheduled = scheduled_posts with status 'scheduled'
+//   Chat Messages = rows in public_chat_messages   Recent Activity = newest rows of those three tables
+//   System Status = whether the database answers
+// Anything that cannot be read (or has no source, e.g. Engagement) keeps the original sample
+// value and is tagged "sample". Nothing was removed.
 //
 // Designed and Built with ❤️ by Claude (Anthropic) × Chef Anica · 3C Thread To Success™ Cooking Lab 🧪👨‍🍳
 
 import React, { useState, useEffect } from 'react';
 import { useI18n } from './i18n.tsx';
 import { theme, card } from './theme';
+import { supabase } from './lib/supabaseClient';
+
+type ActivityItem = { icon: string; action: string; time: string; status: string; when?: number };
+
+// "5 min ago", "2 hours ago", "3 days ago"
+const timeAgo = (iso: string): string => {
+  const diff = Math.max(0, Date.now() - new Date(iso).getTime());
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
+  const d = Math.floor(h / 24);
+  return `${d} day${d === 1 ? '' : 's'} ago`;
+};
 
 const OverviewComponent: React.FC = () => {
   const { t } = useI18n();
   const [currentTime, setCurrentTime] = useState(new Date());
+
+  // Live data (null = not read yet / could not be read -> the sample value stays)
+  const [liveActive, setLiveActive] = useState<number | null>(null);
+  const [liveScheduled, setLiveScheduled] = useState<number | null>(null);
+  const [liveChat, setLiveChat] = useState<number | null>(null);
+  const [liveActivity, setLiveActivity] = useState<ActivityItem[] | null>(null);
+  const [dbOk, setDbOk] = useState<boolean | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const countRows = async (table: string, status?: string): Promise<number | null> => {
+      try {
+        let q = supabase.from(table).select('*', { count: 'exact', head: true });
+        if (status) q = q.eq('status', status);
+        const { count, error } = await q;
+        if (error) return null;
+        return count ?? 0;
+      } catch {
+        return null;
+      }
+    };
+
+    const latest = async (table: string, col: string, titleCol: string | null): Promise<any[] | null> => {
+      try {
+        const { data, error } = await supabase
+          .from(table)
+          .select(titleCol ? `${titleCol}, ${col}` : col)
+          .order(col, { ascending: false })
+          .limit(3);
+        if (error) return null;
+        return data || [];
+      } catch {
+        return null;
+      }
+    };
+
+    const load = async () => {
+      const [active, scheduled, chat, posts, sched, msgs] = await Promise.all([
+        countRows('content_posts'),
+        countRows('scheduled_posts', 'scheduled'),
+        countRows('public_chat_messages'),
+        latest('content_posts', 'created_at', 'title'),
+        latest('scheduled_posts', 'created_at', 'title'),
+        latest('public_chat_messages', 'timestamp', null)
+      ]);
+      if (cancelled) return;
+
+      setLiveActive(active);
+      setLiveScheduled(scheduled);
+      setLiveChat(chat);
+      setDbOk([active, scheduled, chat].some(v => v !== null) ? true : false);
+
+      const items: ActivityItem[] = [];
+      (posts || []).forEach((r: any) => items.push({
+        icon: '📄', status: 'success',
+        action: `New content created: ${r.title || 'Untitled post'}`,
+        time: timeAgo(r.created_at), when: new Date(r.created_at).getTime()
+      }));
+      (sched || []).forEach((r: any) => items.push({
+        icon: '📤', status: 'pending',
+        action: `Post scheduled: ${r.title || 'Untitled post'}`,
+        time: timeAgo(r.created_at), when: new Date(r.created_at).getTime()
+      }));
+      (msgs || []).forEach((r: any) => items.push({
+        icon: '💬', status: 'info',
+        action: 'Chat message received',
+        time: timeAgo(r.timestamp), when: new Date(r.timestamp).getTime()
+      }));
+      items.sort((a, b) => (b.when || 0) - (a.when || 0));
+      setLiveActivity(items.length > 0 ? items.slice(0, 5) : null);
+    };
+
+    load();
+    const refresh = setInterval(load, 60000);
+    return () => { cancelled = true; clearInterval(refresh); };
   }, []);
 
   const quickActions = [
@@ -29,29 +125,53 @@ const OverviewComponent: React.FC = () => {
     { icon: '🔧', label: t('nav.admin'), section: 'admin-center', color: '#ef4444' }
   ];
 
-  const recentActivity = [
+  // Original sample list - still shown when there is nothing to read yet
+  const sampleActivity: ActivityItem[] = [
     { icon: '📄', action: 'New content created', time: '2 min ago', status: 'success' },
     { icon: '📤', action: 'Post scheduled for tomorrow', time: '15 min ago', status: 'pending' },
     { icon: '💬', action: 'Chat message received', time: '1 hour ago', status: 'info' },
     { icon: '📄', action: 'Settings updated', time: '3 hours ago', status: 'success' },
     { icon: '📊', action: 'Weekly report generated', time: '1 day ago', status: 'info' }
   ];
+  const activityIsLive = liveActivity !== null;
+  const recentActivity = activityIsLive ? (liveActivity as ActivityItem[]) : sampleActivity;
 
+  // live = real number from the database; otherwise the original sample value stays
   const metrics = [
-    { label: 'Active Posts', value: '24', change: '+12%', color: '#10b981' },
-    { label: 'Scheduled', value: '8', change: '+5%', color: '#8b5cf6' },
-    { label: 'Chat Messages', value: '156', change: '+23%', color: '#8b5cf6' },
-    { label: 'Engagement', value: '89%', change: '+8%', color: '#f59e0b' }
+    { label: 'Active Posts', value: liveActive !== null ? String(liveActive) : '24', change: '+12%', color: '#10b981', live: liveActive !== null },
+    { label: 'Scheduled', value: liveScheduled !== null ? String(liveScheduled) : '8', change: '+5%', color: '#8b5cf6', live: liveScheduled !== null },
+    { label: 'Chat Messages', value: liveChat !== null ? String(liveChat) : '156', change: '+23%', color: '#8b5cf6', live: liveChat !== null },
+    { label: 'Engagement', value: '89%', change: '+8%', color: '#f59e0b', live: false }
   ];
 
   const c = theme.colors;
+  const tagStyle: React.CSSProperties = {
+    marginLeft: '8px',
+    fontSize: '10px',
+    letterSpacing: '0.08em',
+    textTransform: 'uppercase',
+    color: c.text3
+  };
+
+  const statusText = dbOk === null ? 'Checking connection…' : dbOk ? 'All systems operational' : 'Database not reachable';
+  const statusLabel = dbOk === null ? 'Checking' : dbOk ? 'Online' : 'Offline';
+  const statusColor = dbOk === null ? c.text3 : dbOk ? c.ok : c.bad;
 
   return (
     <div style={{ padding: '20px', fontFamily: theme.font, color: c.text }}>
+      <style>{`
+        /* Phone layout (below 768px only; desktop above is untouched) */
+        @media (max-width: 768px) {
+          .ov-row { flex-wrap: wrap; gap: 12px; }
+          .ov-two { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; }
+          .ov-card { padding: 16px !important; }
+          .ov-clock { text-align: left !important; }
+        }
+      `}</style>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         {/* Header with Clock */}
-        <div style={{ ...card, padding: '20px', marginBottom: '24px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="ov-card" style={{ ...card, padding: '20px', marginBottom: '24px' }}>
+          <div className="ov-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <h1 style={{
                 fontSize: '20px',
@@ -65,7 +185,7 @@ const OverviewComponent: React.FC = () => {
                 Welcome to your content management dashboard
               </p>
             </div>
-            <div style={{ textAlign: 'right' }}>
+            <div className="ov-clock" style={{ textAlign: 'right' }}>
               <div style={{ fontSize: '24px', fontWeight: 'bold', color: c.text, marginBottom: '4px' }}>
                 {currentTime.toLocaleTimeString('en-GB', {
                   hour: '2-digit',
@@ -91,39 +211,44 @@ const OverviewComponent: React.FC = () => {
         {/* Metrics Grid */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
           gap: '16px',
           marginBottom: '24px'
         }}>
           {metrics.map((metric, index) => (
-            <div key={index} style={{ ...card, padding: '20px' }}>
+            <div key={index} className="ov-card" style={{ ...card, padding: '20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p style={{ color: c.text2, fontSize: '14px', margin: '0 0 4px 0' }}>
                     {metric.label}
+                    {!metric.live && <span style={tagStyle} title="Fixed sample value - not read from the database yet">sample</span>}
+                    {metric.live && <span style={{ ...tagStyle, color: c.teal }} title="Read from the database">live</span>}
                   </p>
                   <p style={{ color: c.text, fontSize: '24px', fontWeight: 'bold', margin: '0' }}>
                     {metric.value}
                   </p>
                 </div>
-                <div style={{
-                  backgroundColor: metric.color + '20',
-                  color: metric.color,
-                  padding: '4px 8px',
-                  borderRadius: '16px',
-                  fontSize: '12px',
-                  fontWeight: 'bold'
-                }}>
-                  {metric.change}
-                </div>
+                {/* The % change has no data source yet, so it is only shown next to sample values */}
+                {!metric.live && (
+                  <div style={{
+                    backgroundColor: metric.color + '20',
+                    color: metric.color,
+                    padding: '4px 8px',
+                    borderRadius: '16px',
+                    fontSize: '12px',
+                    fontWeight: 'bold'
+                  }}>
+                    {metric.change}
+                  </div>
+                )}
               </div>
             </div>
           ))}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
+        <div className="ov-two" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
           {/* Quick Actions */}
-          <div style={{ ...card, padding: '24px' }}>
+          <div className="ov-card" style={{ ...card, padding: '24px' }}>
             <h3 style={{ color: c.text, fontSize: '18px', fontWeight: 'bold', margin: '0 0 16px 0' }}>
               🚀 Quick Actions
             </h3>
@@ -169,9 +294,12 @@ const OverviewComponent: React.FC = () => {
           </div>
 
           {/* Recent Activity */}
-          <div style={{ ...card, padding: '24px' }}>
+          <div className="ov-card" style={{ ...card, padding: '24px' }}>
             <h3 style={{ color: c.text, fontSize: '18px', fontWeight: 'bold', margin: '0 0 16px 0' }}>
               📊 Recent Activity
+              {activityIsLive
+                ? <span style={{ ...tagStyle, color: c.teal }} title="Newest rows from your posts, schedule and chat tables">live</span>
+                : <span style={tagStyle} title="Fixed sample list - nothing to show from the database yet">sample</span>}
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {recentActivity.map((activity, index) => (
@@ -187,8 +315,8 @@ const OverviewComponent: React.FC = () => {
                   <div style={{ fontSize: '16px' }}>
                     {activity.icon}
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <p style={{ color: c.text, fontSize: '13px', margin: '0 0 2px 0' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ color: c.text, fontSize: '13px', margin: '0 0 2px 0', overflowWrap: 'anywhere' }}>
                       {activity.action}
                     </p>
                     <p style={{ color: c.text3, fontSize: '11px', margin: '0' }}>
@@ -202,32 +330,32 @@ const OverviewComponent: React.FC = () => {
         </div>
 
         {/* System Status */}
-        <div style={{ ...card, marginTop: '24px', padding: '20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="ov-card" style={{ ...card, marginTop: '24px', padding: '20px' }}>
+          <div className="ov-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <h4 style={{ color: c.text, margin: '0 0 4px 0' }}>
                 🔧 System Status
               </h4>
               <p style={{ color: c.text2, fontSize: '14px', margin: '0' }}>
-                All systems operational
+                {statusText}
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: c.ok }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: statusColor }}>
               <div style={{
                 width: '8px',
                 height: '8px',
-                backgroundColor: c.ok,
+                backgroundColor: statusColor,
                 borderRadius: '50%'
               }}></div>
               <span style={{ fontSize: '14px', fontWeight: 500 }}>
-                Online
+                {statusLabel}
               </span>
             </div>
           </div>
         </div>
 
         {/* Footer - 3C watermark (moved here from the top of the page) */}
-        <div style={{
+        <div className="ov-card" style={{
           ...card,
           marginTop: '32px',
           padding: '20px',
