@@ -143,6 +143,7 @@ const EnhancedContentCreationForm = ({
   const [fieldConfig, setFieldConfig] = useState<any>(null);
   const [urlInput, setUrlInput] = useState('');
   const [urlTitle, setUrlTitle] = useState('');
+  const [urlBusy, setUrlBusy] = useState(false); // true while a website screenshot is being fetched
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // TELEGRAM VALIDATION HELPER FUNCTIONS - ADDED FROM CORRECTED CODE
@@ -731,7 +732,7 @@ const EnhancedContentCreationForm = ({
         }
       }
       
-      const newUrlFile: MediaFile = {
+      let newUrlFile: MediaFile = {
         id: Date.now().toString() + Math.random(),
         name: displayName,
         type: urlType,
@@ -739,6 +740,38 @@ const EnhancedContentCreationForm = ({
         url: url,
         urlPreview: urlPreview
       };
+
+      // A website with a screenshot becomes an ORDINARY IMAGE file (no website address attached):
+      // the screenshot is downloaded as a picture, so saving, the Schedule Manager and the runner
+      // treat it exactly like an image Chef uploads. Videos and PDFs are left as they were.
+      if (urlPreview?.image && (urlType === 'url_link' || urlType === 'interactive')) {
+        setUrlBusy(true);
+        // "noanimate" = the finished picture only (the free service otherwise answers with a loading animation)
+        const shotLink = `https://image.thum.io/get/noanimate/width/900/crop/1600/${url}`;
+        try {
+          const resp = await fetch(shotLink);
+          const blob = await resp.blob();
+          if (resp.ok && blob.type.startsWith('image/') && blob.size > 2000) {
+            const ext = blob.type.includes('png') ? 'png' : blob.type.includes('webp') ? 'webp' : 'jpg';
+            const shotFile = new File([blob], `${hostname}-screenshot.${ext}`, { type: blob.type });
+            newUrlFile = {
+              id: newUrlFile.id,
+              name: displayName,
+              type: 'image',
+              size: shotFile.size,
+              url: URL.createObjectURL(shotFile)
+            };
+          } else {
+            console.warn('Screenshot was not a usable picture, keeping the link only');
+          }
+        } catch (shotError) {
+          // Download blocked: still an image file, pointing at the finished screenshot picture
+          console.warn('Screenshot download blocked, using the picture address instead:', shotError);
+          newUrlFile = { id: newUrlFile.id, name: displayName, type: 'image', size: 0, url: shotLink };
+        } finally {
+          setUrlBusy(false);
+        }
+      }
       
       console.log('Adding URL file:', newUrlFile);
       
@@ -1488,7 +1521,7 @@ const EnhancedContentCreationForm = ({
               />
               <button
                 onClick={handleAddUrl}
-                disabled={!urlInput.trim()}
+                disabled={!urlInput.trim() || urlBusy}
                 style={{
                   padding: '10px 16px',
                   backgroundColor: urlInput.trim() ? (isDarkMode ? '#60a5fa' : '#3b82f6') : (isDarkMode ? '#475569' : '#d1d5db'),
@@ -1501,7 +1534,7 @@ const EnhancedContentCreationForm = ({
                   fontFamily: 'inherit'
                 }}
               >
-                Add URL
+                {urlBusy ? 'Getting screenshot…' : 'Add URL'}
               </button>
             </div>
           </div>
