@@ -164,7 +164,6 @@ Visitor chat, a test page, an older sign-in screen and four placeholder files fo
 | `integration/supabase/use-mobile.tsx` | 1 KB | 0 (0) | nothing | — |  |
 | `integration/supabase/use-toast.ts` | 4 KB | 1 (1) | nothing | — |  |
 | `lib/utils.ts` | 0 KB | 0 (0) | `components/ui/final_ui_components.ts`, `components/ui/more_missing_components.ts`, `components/ui/chart_components.ts`, `components/ui/remaining_ui_components.ts`, `components/Dashboard/DashboardSidebar.tsx` | — |  |
-| `overviewcomponent_parked.tsx` | 22 KB | 1 (1) | nothing | content_posts, dashboard_posts, scheduled_posts |  |
 | `pages/notfound_page.ts` | 0 KB | 0 (0) | nothing | — |  |
 | `schedulecomponent/api/contentAPI.ts` | 10 KB | 2 (0) | nothing | content_posts |  |
 | `schedulecomponent/components/CalendarView.tsx` | 20 KB | 4 (0) | nothing | — |  |
