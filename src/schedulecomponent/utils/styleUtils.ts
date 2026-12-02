@@ -305,6 +305,7 @@ export const getCSSAnimations = () => {
       background: rgba(255, 255, 255, 0.04) !important;
       border: 1px solid rgba(255, 255, 255, 0.10) !important;
     }
+    .schedule-content .sch-tabs button.sch-tab:first-child { transform-origin: left center !important; }
     .schedule-content .sch-tabs button.sch-tab:hover { background: rgba(123, 63, 228, 0.16) !important; }
     .schedule-content .sch-tabs button.sch-tab.sch-tab-on {
       background: rgba(123, 63, 228, 0.38) !important;
