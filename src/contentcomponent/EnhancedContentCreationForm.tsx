@@ -706,7 +706,7 @@ const EnhancedContentCreationForm = ({
           // Option 1: Screenshot API (free tier available)
           const screenshotUrl = `https://api.screenshotone.com/take?url=${encodeURIComponent(url)}&viewport_width=1200&viewport_height=630&format=jpg&quality=80&cache=true&access_key=YOUR_API_KEY`;
           // Option 2: Alternative free service
-          const alternativeScreenshot = `https://image.thum.io/get/width/900/crop/1200/${url}`;
+          const alternativeScreenshot = `https://image.thum.io/get/width/900/crop/1600/${url}`;
           
           // For now, use the alternative free service (no API key needed)
           if (!urlPreview) {
@@ -721,7 +721,7 @@ const EnhancedContentCreationForm = ({
         console.error('URL preview failed:', error);
         // ENHANCED: Even if preview fails, try to generate a screenshot for visual content
         if (urlType === 'interactive' || urlType === 'url_link') {
-          const fallbackScreenshot = `https://image.thum.io/get/width/900/crop/1200/${url}`;
+          const fallbackScreenshot = `https://image.thum.io/get/width/900/crop/1600/${url}`;
           urlPreview = {
             title: displayName,
             siteName: hostname,
