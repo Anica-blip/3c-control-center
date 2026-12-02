@@ -67,12 +67,14 @@ Addresses, services, settings and deploy steps are in [SETUP.md](SETUP.md).
 
 ---
 
+**Open source and fonts:** this dashboard is open source. Anyone who clones it brings their own fonts. The fonts here are 3C's choices and live in one place (the theme files and `public/static/fonts/`).
+
 ## 📖 Documentation
 
 - [SETUP.md](SETUP.md) — every connection, setting, deploy step and test, in one place
 - [LEGAL_DISCLAIMER.md](LEGAL_DISCLAIMER.md) — legal terms
 - [docs/COMPONENT_MAP.md](docs/COMPONENT_MAP.md) — every tab and file, Active or Parked
-- [docs/FONT_LICENCES.md](docs/FONT_LICENCES.md) — the two fonts and their licences
+- [docs/FONT_LICENCES.md](docs/FONT_LICENCES.md) — every font kept in the repo and its licence
 - `docs/` — older working notes (some describe runners that no longer exist; SETUP.md is the current record)
 
 ---
