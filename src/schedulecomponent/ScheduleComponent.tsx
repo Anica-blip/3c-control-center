@@ -2017,6 +2017,20 @@ const handleDeletePendingPost = async (postId: string) => {
                                           e.currentTarget.style.display = 'none';
                                         }}
                                       />
+                                    ) : (file as any).urlPreview?.image ? (
+                                      <img
+                                        src={(file as any).urlPreview.image}
+                                        alt={file.name}
+                                        style={{
+                                          width: '56px',
+                                          height: '32px',
+                                          borderRadius: '3px',
+                                          objectFit: 'cover'
+                                        }}
+                                        onError={(e) => {
+                                          e.currentTarget.style.display = 'none';
+                                        }}
+                                      />
                                     ) : (
                                       <div style={{
                                         width: '24px',
