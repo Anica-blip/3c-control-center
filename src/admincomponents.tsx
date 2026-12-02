@@ -4,6 +4,31 @@ import React, { useState, useEffect } from 'react';
 // so it carries the owner's sign-in. Do not create a client here.
 import { supabase } from './lib/supabaseClient';
 
+// Brand Kit fonts: a real sample is shown only for a font file that sits inside this repo
+// (public/static/fonts/). Nothing is requested from Google or any other outside server.
+// A paid or system font has no file path and shows its title only.
+const isRepoFontPath = (p: any): boolean =>
+  typeof p === 'string' && /^\/static\/fonts\/[A-Za-z0-9._-]+\.(woff2|woff|ttf|otf)$/.test(p);
+const brandFontFamily = (p: string): string => 'bk-' + p.replace(/[^A-Za-z0-9]/g, '-');
+const brandFontLoads: Record<string, Promise<boolean>> = {};
+const loadBrandFont = (p: string): Promise<boolean> => {
+  if (!isRepoFontPath(p)) return Promise.resolve(false);
+  if (!brandFontLoads[p]) {
+    brandFontLoads[p] = (async () => {
+      try {
+        if (typeof FontFace === 'undefined' || typeof document === 'undefined') return false;
+        const face = new FontFace(brandFontFamily(p), `url(${p})`, { weight: '400' });
+        await face.load();
+        document.fonts.add(face);
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+  }
+  return brandFontLoads[p];
+};
+
 // =============================================================================
 // DOCUMENTATION-COMPLIANT SUPABASE API METHODS
 // =============================================================================
@@ -306,23 +331,25 @@ const supabaseAPI = {
   },
 
   // Save font - OFFICIAL METHOD
+  // file_path holds the font file kept in this repo (/static/fonts/...) or stays empty (title only).
   async saveFont(fontData: any) {
     console.log('Saving font to Supabase:', fontData);
     
     if (!fontData || !fontData.name) {
       throw new Error('Font data with name is required');
     }
+    const path = (fontData.filePath || '').trim();
+    if (path && !isRepoFontPath(path)) {
+      throw new Error('The sample file must look like /static/fonts/name.woff2, or be left empty');
+    }
     
     try {
-      const googleFontsUrl = fontData.name.trim().replace(/\s+/g, '+');
-      const fontUrl = `https://fonts.googleapis.com/css2?family=${googleFontsUrl}:wght@300;400;500;600;700&display=swap`;
-      
       const { data, error } = await supabase
         .from('brand_font')
         .insert({
-          name: fontData.name,
-          type: fontData.category || 'Google Font',
-          file_path: fontUrl,
+          name: fontData.name.trim(),
+          type: (fontData.category || '').trim() || null,
+          file_path: path || null,
           created_by: null,
           is_active: true
         })
@@ -333,20 +360,6 @@ const supabaseAPI = {
       }
       
       console.log('Font saved to Supabase:', data);
-      
-      // Load the Google Font for preview
-      if (typeof document !== 'undefined') {
-        const existingLink = document.querySelector(`link[href="${fontUrl}"]`);
-        if (!existingLink) {
-          const link = document.createElement('link');
-          link.href = fontUrl;
-          link.rel = 'stylesheet';
-          link.type = 'text/css';
-          link.onload = () => console.log(`Google Font loaded: ${fontData.name}`);
-          document.head.appendChild(link);
-        }
-      }
-      
       return data?.[0];
     } catch (error) {
       console.error('Font save error:', error);
@@ -357,17 +370,18 @@ const supabaseAPI = {
   // Update font - OFFICIAL METHOD
   async updateFont(fontId: number, fontData: any) {
     console.log('Updating font:', { fontId, fontData });
+    const path = (fontData.filePath || '').trim();
+    if (path && !isRepoFontPath(path)) {
+      throw new Error('The sample file must look like /static/fonts/name.woff2, or be left empty');
+    }
     
     try {
-      const googleFontsUrl = fontData.name.trim().replace(/\s+/g, '+');
-      const fontUrl = `https://fonts.googleapis.com/css2?family=${googleFontsUrl}:wght@300;400;500;600;700&display=swap`;
-      
       const { data, error } = await supabase
         .from('brand_font')
         .update({
-          name: fontData.name,
-          type: fontData.category || 'Google Font',
-          file_path: fontUrl,
+          name: fontData.name.trim(),
+          type: (fontData.category || '').trim() || null,
+          file_path: path || null,
           is_active: true
         })
         .eq('id', fontId)
@@ -1436,10 +1450,23 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
   const [editingFont, setEditingFont] = useState<any>(null);
   const [editFontData, setEditFontData] = useState({
     name: '',
-    category: 'Primary',
-    usage: '',
+    category: '',
+    filePath: '',
     weight: '400-600'
   });
+  // Which repo font files have loaded (a sample is shown only once its file is really there)
+  const [loadedFontPaths, setLoadedFontPaths] = useState<Record<string, boolean>>({});
+  const fontReady = (f: any): boolean => isRepoFontPath(f?.file_path) && loadedFontPaths[f.file_path] === true;
+  useEffect(() => {
+    let alive = true;
+    const paths = [...fonts.map(f => f.file_path), editFontData.filePath.trim()].filter(isRepoFontPath);
+    paths.forEach((path: string) => {
+      loadBrandFont(path).then(ok => {
+        if (alive) setLoadedFontPaths(prev => (prev[path] === ok ? prev : { ...prev, [path]: ok }));
+      });
+    });
+    return () => { alive = false; };
+  }, [fonts, editFontData.filePath]);
 
   // Guidelines states
   const [showGuidelinesForm, setShowGuidelinesForm] = useState(false);
@@ -2524,9 +2551,10 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                     color: theme.textPrimary,
                     fontSize: '14px'
                   }}>
-                    Category
+                    Used for
                   </label>
-                  <select
+                  <input
+                    type="text"
                     value={editFontData.category}
                     onChange={(e) => setEditFontData(prev => ({ ...prev, category: e.target.value }))}
                     style={{
@@ -2539,13 +2567,8 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                       color: theme.textPrimary,
                       outline: 'none'
                     }}
-                  >
-                    <option value="Primary">Primary</option>
-                    <option value="Secondary">Secondary</option>
-                    <option value="Heading">Heading</option>
-                    <option value="Body">Body Text</option>
-                    <option value="Accent">Accent</option>
-                  </select>
+                    placeholder="e.g., Title, all four sets"
+                  />
                 </div>
               </div>
 
@@ -2557,11 +2580,12 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                   color: theme.textPrimary,
                   fontSize: '14px'
                 }}>
-                  Usage Description *
+                  Sample font file (optional)
                 </label>
-                <textarea
-                  value={editFontData.usage}
-                  onChange={(e) => setEditFontData(prev => ({ ...prev, usage: e.target.value }))}
+                <input
+                  type="text"
+                  value={editFontData.filePath}
+                  onChange={(e) => setEditFontData(prev => ({ ...prev, filePath: e.target.value }))}
                   style={{
                     width: '100%',
                     padding: '12px',
@@ -2570,40 +2594,45 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                     fontSize: '14px',
                     backgroundColor: theme.inputBackground,
                     color: theme.textPrimary,
-                    minHeight: '80px',
-                    resize: 'vertical',
-                    fontFamily: 'inherit',
                     outline: 'none'
                   }}
-                  placeholder="Describe where and how this font should be used..."
+                  placeholder="/static/fonts/poppins-latin-400-normal.woff2"
                 />
+                <p style={{ color: theme.textSecondary, fontSize: '12px', margin: '8px 0 0 0' }}>
+                  Only for an open-licence font whose file is kept in the repo (public/static/fonts). Leave empty for a paid or system font: it then shows its title only.
+                </p>
               </div>
 
-              {/* Font Preview */}
+              {/* Font Preview: real sample only when the file is in the repo and has loaded */}
               {editFontData.name && (
                 <div style={{ 
                   padding: '20px',
-                  backgroundColor: '#ffffff',
+                  backgroundColor: theme.cardBackground,
                   borderRadius: '8px',
-                  border: '2px solid #e5e7eb',
+                  border: `1px solid ${theme.borderColor}`,
                   marginBottom: '25px'
                 }}>
-                  <div style={{ 
-                    fontFamily: editFontData.name + ', sans-serif',
-                    fontSize: '24px',
-                    fontWeight: 'bold',
-                    color: '#1f2937',
-                    marginBottom: '8px'
-                  }}>
-                    {editFontData.name}
-                  </div>
-                  <div style={{ 
-                    fontFamily: editFontData.name + ', sans-serif',
-                    fontSize: '16px',
-                    color: '#6b7280'
-                  }}>
-                    The quick brown fox jumps over the lazy dog
-                  </div>
+                  {(() => {
+                    const pth = editFontData.filePath.trim();
+                    const ok = isRepoFontPath(pth) && loadedFontPaths[pth] === true;
+                    const fam = ok ? `'${brandFontFamily(pth)}', sans-serif` : undefined;
+                    return (
+                      <>
+                        <div style={{ fontFamily: fam, fontSize: '24px', fontWeight: ok ? 400 : 'bold', color: theme.textPrimary, marginBottom: '8px' }}>
+                          {editFontData.name}
+                        </div>
+                        {ok ? (
+                          <div style={{ fontFamily: fam, fontSize: '16px', color: theme.textSecondary }}>
+                            The quick brown fox jumps over the lazy dog
+                          </div>
+                        ) : (
+                          <div style={{ fontSize: '13px', color: theme.textSecondary }}>
+                            {pth ? 'No font file found at this path, so only the title is shown.' : 'Title only (no font file).'}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -2613,7 +2642,7 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                   onClick={() => {
                     setShowFontForm(false);
                     setEditingFont(null);
-                    setEditFontData({ name: '', category: 'Primary', usage: '', weight: '400-600' });
+                    setEditFontData({ name: '', category: '', filePath: '', weight: '400-600' });
                   }}
                   style={{
                     padding: '12px 24px',
@@ -2630,8 +2659,8 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                 </button>
                 <button
                   onClick={async () => {
-                    if (!editFontData.name.trim() || !editFontData.usage.trim()) {
-                      showNotification('Please fill in all required fields', 'error');
+                    if (!editFontData.name.trim()) {
+                      showNotification('Please enter the font name', 'error');
                       return;
                     }
 
@@ -2649,7 +2678,7 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                       setFonts(updatedFonts);
                       setShowFontForm(false);
                       setEditingFont(null);
-                      setEditFontData({ name: '', category: 'Primary', usage: '', weight: '400-600' });
+                      setEditFontData({ name: '', category: '', filePath: '', weight: '400-600' });
                     } catch (error: any) {
                       showNotification(`Failed to save font: ${error.message}`, 'error');
                     } finally {
@@ -2720,25 +2749,28 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                       margin: '0 0 12px 0', 
                       color: theme.textPrimary, 
                       fontSize: '18px', 
-                      fontWeight: 'bold',
-                      fontFamily: font.name + ', sans-serif'
+                      fontWeight: fontReady(font) ? 400 : 'bold',
+                      fontFamily: fontReady(font) ? `'${brandFontFamily(font.file_path)}', sans-serif` : undefined,
+                      overflowWrap: 'anywhere'
                     }}>
                       {font.name}
                     </h4>
-                    <div style={{ 
-                      fontSize: '14px', 
-                      color: theme.textSecondary,
-                      marginBottom: '12px',
-                      fontFamily: font.name + ', sans-serif'
-                    }}>
-                      The quick brown fox jumps over the lazy dog
-                    </div>
+                    {fontReady(font) && (
+                      <div style={{ 
+                        fontSize: '14px', 
+                        color: theme.textSecondary,
+                        marginBottom: '12px',
+                        fontFamily: `'${brandFontFamily(font.file_path)}', sans-serif`
+                      }}>
+                        The quick brown fox jumps over the lazy dog
+                      </div>
+                    )}
                     <div style={{ 
                       fontSize: '12px', 
                       color: theme.textSecondary,
                       marginBottom: '8px' 
                     }}>
-                      Category: {font.type}
+                      Used for: {font.type || 'Not set'}
                     </div>
                   </div>
                   <p style={{ 
@@ -2747,7 +2779,11 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                     color: theme.textSecondary,
                     lineHeight: '1.5'
                   }}>
-                    {font.file_path ? 'Google Fonts integrated' : 'Custom font'}
+                    {fontReady(font)
+                      ? 'Shown with the real font (file kept in the dashboard)'
+                      : isRepoFontPath(font.file_path)
+                        ? 'Font file not found in the repo, so only the title is shown'
+                        : 'Title only (no font file in the repo)'}
                   </p>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button 
@@ -2755,8 +2791,8 @@ function AdminBrandTab({ theme, isDarkMode, supabaseAPI }: { theme: any; isDarkM
                         setEditingFont(font);
                         setEditFontData({
                           name: font.name,
-                          category: font.type || 'Primary',
-                          usage: font.file_path || '',
+                          category: font.type || '',
+                          filePath: isRepoFontPath(font.file_path) ? font.file_path : '',
                           weight: '400-600'
                         });
                         setShowFontForm(true);
