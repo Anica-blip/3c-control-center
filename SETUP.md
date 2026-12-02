@@ -10,6 +10,8 @@ Component map (every tab, every file, what is Active and what is Parked): [docs/
 
 **Look and layout (1 Dec 2026).** The dashboard has one 3C dark theme (`src/theme.ts` and `src/theme.css`, always changed together) and fonts kept inside the repo ([docs/FONT_LICENCES.md](docs/FONT_LICENCES.md); nothing is requested from Google). Below 768 px wide the sidebar folds into a ☰ menu and every tab lays out in one column; desktop is unchanged. The phone rules sit in each component's own `<style>` block, inside `@media (max-width: 768px)`. The Overview tab is its own file, `src/overviewcomponent.tsx`.
 
+**Open source and fonts.** The dashboard is open source: anyone who clones it brings their own fonts. The fonts are 3C's choices and live in one place (the theme files `src/theme.ts` and `src/theme.css`, and the font files in `public/static/fonts/`). Change them there and nowhere else.
+
 ## 2. Addresses
 
 | What | Address |
@@ -94,7 +96,7 @@ Tables the dashboard touches: `content_posts`, `scheduled_posts`, `dashboard_pos
 - Confirm Confirm email in the Supabase Auth settings.
 - `wrangler.toml.ready` (screenshot Worker with `[observability] enabled = false`) is held by Chef, not in the repo. See the first point.
 - UI job (theme, phone layout, Overview): **done 1 Dec 2026** (see the change log). Telegram posting and its text formatting stay with the `aurion-bot` Worker; the schedule component keeps its behaviour. Still open: handling of broken images in analytics (`media_removed_at`).
-- **Brand Kit typography:** the real-font preview waits for Chef's font files and web licences (some fonts come from Canva Create); Chef and Chief settle the fonts first. The four `brand_font` rows still point at Google Fonts links, and the Admin font tool calls Google by design.
+- **Brand Kit typography (closed 2 Dec 2026, once Chef runs the SQL pair):** Admin, Brand Kit, Typography shows the HQ fonts only (Aurion's fonts stay in Canva). A font gets real sample text only if its file is kept in the repo; Akzidenz-Grotesk and Trebuchet MS show their title only. The Admin font tool no longer calls Google. Open points for Chef: confirm Open Sauce Sans matches Canva's Open Sauce, and that the open Bebas Neue matches Canva's Bebas Neue Cyrillic.
 - **Admin, Manage Templates:** the "Create New Template" button was removed; the template-builder form behind it is still in `src/admincomponents.tsx`, unreachable. Kept; only Chef's word "Retire?" removes it.
 - **Overview:** `NEXTUP_ON` (top of `overviewcomponent.tsx`) switches the "Next Up & Needs Attention" panel; the older activity feed is still behind `ACTIVITY_ON` (off). Chef is deciding what the panel should finally show.
 - **Parked file:** `src/overviewcomponent_parked.tsx` (the old Overview) is used by nothing; Chef is deleting it (1 Dec 2026).
@@ -110,6 +112,7 @@ Tables the dashboard touches: `content_posts`, `scheduled_posts`, `dashboard_pos
 | 1 Dec 2026 | **Schedule Manager, Pending list:** a post no longer shows there once its `content_id` is in `scheduled_posts` (hidden rows included) or `dashboard_posts`, or after Chef deletes it from the dashboard. Rows stay on their tables and Content Manager keeps them. No database change; scheduling and the `aurion-bot` hand-over are unchanged. Phone layout: pending posts each in their own container, week view one row per day (month view scrolls sideways) | Champ |
 | 1 Dec 2026 | **Admin:** "Create New Template" button removed (form code kept, unreachable); Brand Kit colour cards fixed on phone. **Chat boxes (Jan and WebChat):** larger writing area, send as a ↑ symbol inside the box | Champ |
 | 1 Dec 2026 | **Phone layout:** sidebar folds into a ☰ menu below 768 px; Content, Marketing, Admin, Jan, Voice Studio, Schedule, WebChat, Settings and Overview lay out in one column; desktop unchanged | Champ |
+| 2 Dec 2026 | **Brand Kit fonts:** Typography shows the HQ fonts only; four open-licence files added to `public/static/fonts/` (Poppins, Alatsi, Bebas Neue, Open Sauce Sans); Google Fonts calls removed from `src/admincomponents.tsx`; licences in `docs/FONT_LICENCES.md`; four old `brand_font` rows replaced by an SQL pair run by Chef | Champ |
 | 1 Dec 2026 | **One 3C dark theme:** `src/theme.ts`, `src/theme.css`, self-hosted fonts (Open Sans, Raleway) and `docs/FONT_LICENCES.md`; new frame and Overview in `src/overviewcomponent.tsx`; all tabs restyled; the Claude watermark kept in the Overview footer and on the sign-in screen. UI only: no table, Worker, login or edge function changed | Champ |
 | 1 Dec 2026 | Component map written (`docs/COMPONENT_MAP.md`) and linked from section 1; nothing marked for removal | Champ |
 | 1 Dec 2026 | One public key name (`VITE_SUPABASE_ANON_KEY`): error text in `TemplateLibrary.tsx` changed, line removed from `.env.example`, section 7 and open points updated; old runner script and old cron notes removed by Chef; `wrangler.toml.ready` added (not live); leaked-password protection on (3C Control Center) | Champ |
