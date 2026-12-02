@@ -706,7 +706,7 @@ const EnhancedContentCreationForm = ({
           // Option 1: Screenshot API (free tier available)
           const screenshotUrl = `https://api.screenshotone.com/take?url=${encodeURIComponent(url)}&viewport_width=1200&viewport_height=630&format=jpg&quality=80&cache=true&access_key=YOUR_API_KEY`;
           // Option 2: Alternative free service
-          const alternativeScreenshot = `https://image.thum.io/get/width/1200/crop/800/${url}`;
+          const alternativeScreenshot = `https://image.thum.io/get/width/900/crop/1200/${url}`;
           
           // For now, use the alternative free service (no API key needed)
           if (!urlPreview) {
@@ -721,7 +721,7 @@ const EnhancedContentCreationForm = ({
         console.error('URL preview failed:', error);
         // ENHANCED: Even if preview fails, try to generate a screenshot for visual content
         if (urlType === 'interactive' || urlType === 'url_link') {
-          const fallbackScreenshot = `https://image.thum.io/get/width/1200/crop/800/${url}`;
+          const fallbackScreenshot = `https://image.thum.io/get/width/900/crop/1200/${url}`;
           urlPreview = {
             title: displayName,
             siteName: hostname,
@@ -2369,9 +2369,10 @@ const EnhancedContentCreationForm = ({
                             overflow: 'hidden',
                             backgroundColor: 'white',
                             border: `2px solid #3b82f6`,
-                            aspectRatio: selections.platform ? platformStyle.aspectRatio : 'auto',
+                            // A website screenshot is a portrait picture (3:4) so the page shows properly
+                            aspectRatio: (file.size === 0 && file.urlPreview?.image) ? '3 / 4' : (selections.platform ? platformStyle.aspectRatio : 'auto'),
                             width: selections.platform ? '100%' : 'auto',
-                            maxWidth: selections.platform ? platformStyle.maxWidth : '300px',
+                            maxWidth: (file.size === 0 && file.urlPreview?.image) ? '380px' : (selections.platform ? platformStyle.maxWidth : '300px'),
                             margin: '0 auto',
                             minHeight: selections.platform ? '200px' : 'auto'
                           }}>
