@@ -2409,18 +2409,22 @@ const EnhancedContentCreationForm = ({
                                 overflow: 'hidden'
                               }}>
                                 {file.urlPreview?.image ? (
-                                  <div style={{
-                                    flex: 1,
-                                    backgroundImage: `url(${file.urlPreview.image})`,
-                                    backgroundSize: 'cover',
-                                    backgroundPosition: 'center',
-                                    backgroundRepeat: 'no-repeat',
-                                    width: '100%',
-                                    height: '100%',
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: 0
-                                  }} />
+                                  /* An <img> is used (not a background-image div): the dark-mode rule in App.tsx
+                                     resets "background" on every div with a background style, which hid this picture. */
+                                  <img
+                                    src={file.urlPreview.image}
+                                    alt=""
+                                    style={{
+                                      objectFit: 'cover',
+                                      objectPosition: 'center',
+                                      width: '100%',
+                                      height: '100%',
+                                      position: 'absolute',
+                                      top: 0,
+                                      left: 0
+                                    }}
+                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                  />
                                 ) : (
                                   <div style={{
                                     flex: 1,
